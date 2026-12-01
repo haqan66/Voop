@@ -12,6 +12,7 @@
   const SHEET_NEW = 'Yeni Ürünler';
   const SHEET_LOG = 'Tarama Geçmişi';
   const SHEET_EDIT = 'Düzenlenenler';
+  const SHEET_COUNTS = 'Sayım Girişleri';
   const COL_NEW = 'Yeni Barkod';
   const COL_STATUS = 'Kontrol Durumu';
   const COL_DATE = 'Kontrol Tarihi';
@@ -142,8 +143,10 @@
   //   notfound    barkod bulunamadı olarak işaretlendi (pid)
   //   newprod     yeni ürün eklendi / güncellendi (pid, code, name, brand, note)
   //   del_newprod yeni ürün / bulunamadı kaydı silindi
-  //   count       stok sayımı (r veya pid, qty) — son girilen adet geçerlidir
-  //   count_del   sayım kaydı silindi
+  //   count       stok sayımı girişi (r veya pid, qty, mode: 'add' → toplama eklenir;
+  //               mode'suz eski kayıtlar önceki girişlerin yerine geçer)
+  //   count_entry_del  tek bir sayım girişi silindi (target: girişin olay id'si)
+  //   count_del   ürünün tüm sayım girişleri silindi
   //   edit        ürün bilgileri düzenlendi (fields: [{ c: sütun, h: başlık, n: kaçıncı aynı başlık, v: yeni değer }])
   //   edit_reset  üründeki düzenlemeler geri alındı
   let events = new Map();      // id → olay (bu cihazın ve ekibin tüm olayları)
@@ -157,7 +160,7 @@
       checked: {},     // { satırNo: { s: durum, t: tarih, by: kişi } }
       newProducts: [], // [{ id, barcode, name, brand, note, status, t, by }]
       log: [],         // [{ t, code, result, name, by }]
-      counts: {},      // { satırNo | 'n:<yeni ürün id>': { q: adet, t, by } }  stok sayımı
+      counts: {},      // { satırNo | 'n:<yeni ürün id>': { q: toplam, t, by, entries: [{ id, q, pal, kpp, upk, t, by }] } }
       edits: {},       // { satırNo: { sütunNo: { v: yeni değer, t, by } } }  ürün düzenlemeleri
       dirty: 0,        // son dışa aktarımdan beri gelen değişiklik sayısı
     };
@@ -233,11 +236,26 @@
         }
         case 'count': {
           const key = countKey(ev);
+          let c = null;
           if (key !== null) {
-            st.counts[key] = { q: ev.qty, t: ev.t, by };
-            PACK.forEach((f) => { if (ev[f.k] !== undefined && ev[f.k] !== null && ev[f.k] !== '') st.counts[key][f.k] = ev[f.k]; });
+            const entry = { id: ev.id, q: Number(ev.qty), t: ev.t, by };
+            PACK.forEach((f) => { if (ev[f.k] !== undefined && ev[f.k] !== null && ev[f.k] !== '') entry[f.k] = Number(ev[f.k]); });
+            c = st.counts[key];
+            if (!c || ev.mode !== 'add') c = st.counts[key] = { entries: [] }; // eski kayıtlar: değeri değiştirir
+            c.entries.push(entry);
+            finalizeCount(c);
           }
-          log(`Sayım: ${fmtQty(ev.qty)}`);
+          log(ev.mode === 'add' && c ? `Sayım: +${fmtQty(ev.qty)} → ${fmtQty(c.q)}` : `Sayım: ${fmtQty(ev.qty)}`);
+          break;
+        }
+        case 'count_entry_del': {
+          const key = countKey(ev);
+          const c = key !== null ? st.counts[key] : null;
+          if (c) {
+            c.entries = c.entries.filter((e) => e.id !== ev.target);
+            if (c.entries.length) finalizeCount(c); else delete st.counts[key];
+          }
+          log('Sayım girişi silindi');
           break;
         }
         case 'count_del': {
@@ -295,9 +313,24 @@
     return rows.length ? String(rows[0]) : null;
   }
   function fmtQty(q) { return Number(q).toLocaleString('tr-TR', { maximumFractionDigits: 3 }); }
-  /** "2 palet · 10 koli/palet · 12 ürün/koli" */
+  /** "2 palet · 10 koli/palet · 12 ürün/koli" (farklı girişlerde farklıysa "10 / 12") */
   function packText(c) {
-    return c ? PACK.filter((f) => c[f.k] !== undefined).map((f) => `${fmtQty(c[f.k])} ${f.label}`).join(' · ') : '';
+    const fmt = (v) => (Array.isArray(v) ? v.map(fmtQty).join(' / ') : fmtQty(v));
+    return c ? PACK.filter((f) => c[f.k] !== undefined).map((f) => `${fmt(c[f.k])} ${f.label}`).join(' · ') : '';
+  }
+
+  /** Sayım girişlerinden toplamı ve özet palet bilgisini hesaplar. */
+  function finalizeCount(c) {
+    const es = c.entries;
+    c.q = es.reduce((a, e) => a + Number(e.q || 0), 0);
+    c.t = es[es.length - 1].t;
+    c.by = es[es.length - 1].by;
+    PACK.forEach((f) => {
+      const vals = es.filter((e) => e[f.k] !== undefined).map((e) => e[f.k]);
+      if (!vals.length) { delete c[f.k]; return; }
+      if (f.k === 'pal') c[f.k] = vals.reduce((a, v) => a + v, 0);   // paletler toplanır
+      else { const u = uniq(vals); c[f.k] = u.length === 1 ? u[0] : u; } // koli/palet, ürün/koli: farklıysa liste
+    });
   }
 
   function persist() {
@@ -351,7 +384,7 @@
     const wb = XLSX.read(buf, { type: 'array' });
     let sheetName = null, rows = null, h = -1;
     for (const name of wb.SheetNames) {
-      if (name === SHEET_NEW || name === SHEET_LOG || name === SHEET_EDIT) continue;
+      if (name === SHEET_NEW || name === SHEET_LOG || name === SHEET_EDIT || name === SHEET_COUNTS) continue;
       const r = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null, blankrows: true });
       const hi = findHeader(r);
       if (hi >= 0) { sheetName = name; rows = r; h = hi; break; }
@@ -1119,7 +1152,7 @@
         <dt>Yeni barkod</dt><dd>${extra.length ? extra.map(codeWithCopy).join(' ') : '—'}</dd>
         ${p.cat ? `<dt>Kategori</dt><dd>${esc(p.cat)}</dd>` : ''}
         ${p.qty ? `<dt>Miktar</dt><dd>${esc(p.qty)}</dd>` : ''}
-        <dt>Stok adedi</dt><dd>${state.counts[r] ? `<b>${fmtQty(state.counts[r].q)}</b>${packText(state.counts[r]) ? ` <span class="small">(${esc(packText(state.counts[r]))})</span>` : ''} <span class="muted small">${fmtDate(state.counts[r].t)}${state.counts[r].by ? ' · ' + esc(state.counts[r].by) : ''}</span>` : '<span class="tag muted">Sayılmadı</span>'}</dd>
+        <dt>Stok adedi</dt><dd>${state.counts[r] ? `<b>${fmtQty(state.counts[r].q)}</b>${state.counts[r].entries.length > 1 ? ` <span class="tag muted">${state.counts[r].entries.length} giriş</span>` : ''}${packText(state.counts[r]) ? ` <span class="small">(${esc(packText(state.counts[r]))})</span>` : ''} <span class="muted small">${fmtDate(state.counts[r].t)}${state.counts[r].by ? ' · ' + esc(state.counts[r].by) : ''}</span>` : '<span class="tag muted">Sayılmadı</span>'}</dd>
         <dt>Kontrol</dt><dd>${chk ? `<span class="tag ${chk.s === S.MATCH ? 'ok' : 'info'}">${esc(chk.s)}</span> <span class="muted small">${fmtDate(chk.t)}${chk.by ? ' · ' + esc(chk.by) : ''}</span>` : (p.fileStatus ? `<span class="tag muted">${esc(p.fileStatus)}</span> <span class="muted small">${esc(p.fileDate)}</span>` : '<span class="tag muted">Kontrol edilmedi</span>')}</dd>
       </dl>
       <button type="button" class="btn btn-secondary btn-block" id="detailEdit">
@@ -1242,12 +1275,7 @@
     $('countName').textContent = info.name;
     $('countMeta').innerHTML = [info.brand && esc(info.brand), info.stok && 'Stok kodu: ' + esc(info.stok), info.code && codeWithCopy(info.code), info.isNew && '<span class="tag info">Yeni ürün</span>']
       .filter(Boolean).join(' · ');
-    $('countPrev').className = 'count-prev' + (prev ? ' has' : '');
-    $('countPrev').innerHTML = prev
-      ? `<div class="prev-line">Daha önce eklenen adet: <b>${fmtQty(prev.q)}</b></div>
-         ${packText(prev) ? `<div class="prev-pack">${esc(packText(prev))}</div>` : ''}
-         <div class="muted small">${fmtDate(prev.t)}${prev.by ? ' · ' + esc(prev.by) : ''} — yeni adet yazılırsa değiştirilir.</div>`
-      : '<span class="muted">Bu ürün henüz sayılmadı.</span>';
+    renderCountPrev();
     $('qtyInput').value = '';
     PACK.forEach((f) => { $(f.id).value = ''; });
     updatePackHint();
@@ -1257,6 +1285,28 @@
     pauseCamera();
     beep('info');
     $('qtyInput').focus();
+  }
+
+  /** Kartın üstündeki "Daha önce eklenen" kutusu: toplam ve tüm girişler. */
+  function renderCountPrev() {
+    const info = countInfo(countTarget);
+    const prev = info ? state.counts[info.key] : null;
+    const box = $('countPrev');
+    box.className = 'count-prev' + (prev ? ' has' : '');
+    if (!prev) { box.innerHTML = '<span class="muted">Bu ürün henüz sayılmadı.</span>'; return; }
+    const n = prev.entries.length;
+    const trash = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+    box.innerHTML = `
+      <div class="prev-line">${n > 1 ? 'Daha önce eklenen toplam adet' : 'Daha önce eklenen adet'}: <b>${fmtQty(prev.q)}</b>${n > 1 ? ` <span class="small">(${n} giriş)</span>` : ''}</div>
+      ${packText(prev) && n > 1 ? `<div class="prev-pack">Toplam: ${esc(packText(prev))}</div>` : ''}
+      <ul class="prev-entries${n === 1 ? ' single' : ''}">${prev.entries.slice().reverse().map((e) => `
+        <li>
+          <span class="pe-q">${fmtQty(e.q)}</span>
+          <span class="pe-main">${packText(e) ? `<b>${esc(packText(e))}</b><br>` : ''}<span class="muted">${fmtDate(e.t)}${e.by ? ' · ' + esc(e.by) : ''}</span></span>
+          <button type="button" class="del-btn" data-pedel="${esc(e.id)}" aria-label="Girişi sil" title="Bu girişi sil">${trash}</button>
+        </li>`).join('')}
+      </ul>
+      <div class="muted small">Yeni yazılan adet toplama <b>eklenir</b>. Yanlış girişi çöp kutusuyla silebilirsiniz.</div>`;
   }
 
   function closeCountCard() {
@@ -1285,10 +1335,12 @@
     const info = countInfo(countTarget);
     if (!info) { closeCountCard(); return; }
     const qty = Number(v);
-    commit(Object.assign({ type: 'count', qty, code: info.code, name: info.name, stok: info.stok, brand: info.brand }, pack,
+    commit(Object.assign({ type: 'count', mode: 'add', qty, code: info.code, name: info.name, stok: info.stok, brand: info.brand }, pack,
       countTarget.kind === 'p' ? { r: countTarget.r, pk: book.byRow.get(countTarget.r).key } : { pid: countTarget.pid }));
     const pt = packText(pack);
-    countMessage('ok', `✓ <b>${esc(info.name)}</b> — stok adedi <b>${fmtQty(qty)}</b>${pt ? ' (' + esc(pt) + ')' : ''} kaydedildi`);
+    const tot = state.counts[info.key];
+    const many = tot && tot.entries.length > 1;
+    countMessage('ok', `✓ <b>${esc(info.name)}</b> — ${many ? '+' : ''}<b>${fmtQty(qty)}</b>${pt ? ' (' + esc(pt) + ')' : ''} kaydedildi${many ? ` · toplam stok adedi <b>${fmtQty(tot.q)}</b> (${tot.entries.length} giriş)` : ''}`);
     beep('ok');
     closeCountCard();
   }
@@ -1320,7 +1372,7 @@
       return `<li class="item" data-ckey="${esc(key)}">
         <div class="item-main">
           <div class="item-title">${esc(info.name)}</div>
-          <div class="item-sub">${codeWithCopy(info.code)}<span>${fmtTime(c.t)}</span>${byTag(c.by)}${packText(c) ? `<span>${esc(packText(c))}</span>` : ''}</div>
+          <div class="item-sub">${codeWithCopy(info.code)}<span>${fmtTime(c.t)}</span>${byTag(c.by)}${c.entries.length > 1 ? `<span class="tag muted">${c.entries.length} giriş</span>` : ''}${packText(c) ? `<span>${esc(packText(c))}</span>` : ''}</div>
         </div>
         <span class="count-qty">${fmtQty(c.q)}</span>
         <button class="del-btn" data-cdel="${esc(key)}" aria-label="Sayımı sil">${trash}</button>
@@ -1355,6 +1407,22 @@
       }
     });
     $('qtyCancel').addEventListener('click', closeCountCard);
+    $('countPrev').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-pedel]');
+      if (!b || !countTarget) return;
+      const info = countInfo(countTarget);
+      const c = info && state.counts[info.key];
+      const entry = c && c.entries.find((x) => x.id === b.dataset.pedel);
+      if (!entry) return;
+      const ok = await confirmBox('Bu giriş silinsin mi?',
+        `<p><b>${esc(info.name)}</b></p><p>${fmtQty(entry.q)} adet${packText(entry) ? ' · ' + esc(packText(entry)) : ''}<br><span class="muted small">${fmtDate(entry.t)} · ${esc(entry.by || '')}</span></p>`, 'Sil', true);
+      if (!ok) return;
+      commit(Object.assign({ type: 'count_entry_del', target: entry.id, code: info.code, name: info.name, stok: info.stok },
+        countTarget.kind === 'p' ? { r: countTarget.r, pk: book.byRow.get(countTarget.r).key } : { pid: countTarget.pid }));
+      renderCountPrev();
+      toast('Giriş silindi');
+      $('qtyInput').focus();
+    });
     // Tab sırası: adet → palet → koli → ürün → Kaydet (Shift+Tab geri)
     const order = ['qtyInput', ...PACK.map((f) => f.id)];
     PACK.forEach((f, i) => {
@@ -1380,7 +1448,7 @@
         const info = countInfo(key.startsWith('n:') ? { kind: 'n', pid: key.slice(2) } : { kind: 'p', r: +key });
         const c = state.counts[key];
         if (!info || !c) return;
-        if (!(await confirmBox('Sayım silinsin mi?', `<p><b>${esc(info.name)}</b></p><p>Stok adedi: <b>${fmtQty(c.q)}</b></p>`, 'Sil', true))) return;
+        if (!(await confirmBox('Sayım silinsin mi?', `<p><b>${esc(info.name)}</b></p><p>Stok adedi: <b>${fmtQty(c.q)}</b>${c.entries.length > 1 ? ` — <b>${c.entries.length} girişin tamamı</b> silinir` : ''}</p>`, 'Sil', true))) return;
         commit(Object.assign({ type: 'count_del', code: info.code, name: info.name, stok: info.stok }, key.startsWith('n:') ? { pid: key.slice(2) } : { r: +key, pk: book.byRow.get(+key).key }));
         toast('Sayım silindi');
         return;
@@ -1616,6 +1684,7 @@
     if ($('tab-list').classList.contains('active')) renderList();
     if ($('tab-log').classList.contains('active')) renderLog();
     renderCount();
+    if (countTarget && !$('countCard').hidden) renderCountPrev();
   }
 
   // ------------------------------------------------------------------
@@ -1661,7 +1730,7 @@
       const cnt = state.counts[p.r];
       if (cnt) {
         ws[XLSX.utils.encode_cell({ r: p.r, c: cCount })] = { t: 'n', v: Number(cnt.q) };
-        PACK.forEach((f, i) => { if (cnt[f.k] !== undefined) ws[XLSX.utils.encode_cell({ r: p.r, c: cPack[i] })] = { t: 'n', v: Number(cnt[f.k]) }; });
+        PACK.forEach((f, i) => { if (cnt[f.k] !== undefined) ws[XLSX.utils.encode_cell({ r: p.r, c: cPack[i] })] = packCell(cnt[f.k]); });
       }
       // düzenlenen hücreler
       (p.edited || []).forEach((c) => {
@@ -1689,7 +1758,7 @@
     state.newProducts.forEach((n) => {
       const cnt = state.counts['n:' + n.id];
       npRows.push([n.barcode, n.name, n.brand, n.status, n.note, fmtDate(n.t), n.by || '', cnt ? Number(cnt.q) : '',
-        ...PACK.map((f) => (cnt && cnt[f.k] !== undefined ? Number(cnt[f.k]) : ''))]);
+        ...PACK.map((f) => (cnt && cnt[f.k] !== undefined ? (Array.isArray(cnt[f.k]) ? cnt[f.k].join(' / ') : Number(cnt[f.k])) : ''))]);
     });
     const wsNew = XLSX.utils.aoa_to_sheet(npRows);
     for (let i = 1; i < npRows.length; i++) wsNew[XLSX.utils.encode_cell({ r: i, c: 0 })] = codeCell(npRows[i][0]);
@@ -1717,7 +1786,28 @@
     wsEd['!cols'] = [{ wch: 16 }, { wch: 50 }, { wch: 22 }, { wch: 30 }, { wch: 30 }, { wch: 16 }, { wch: 17 }];
     putSheet(wb, SHEET_EDIT, wsEd);
 
+    // Sayım Girişleri: aynı ürün için yapılan her sayım ayrı satırda
+    const ceRows = [['Satıcı Stok Kodu', 'Barkod', 'Ürün Adı', 'Adet', ...PACK.map((f) => f.col), 'Sayan', 'Tarih', 'Ürünün Toplam Stok Adedi']];
+    Object.entries(state.counts)
+      .map(([key, c]) => ({ key, c, info: countInfo(key.startsWith('n:') ? { kind: 'n', pid: key.slice(2) } : { kind: 'p', r: +key }) }))
+      .filter((x) => x.info)
+      .sort((a, b) => a.info.name.localeCompare(b.info.name, 'tr'))
+      .forEach(({ c, info }) => c.entries.forEach((e) => ceRows.push([info.stok || '', info.code || '', info.name, Number(e.q),
+        ...PACK.map((f) => (e[f.k] !== undefined ? Number(e[f.k]) : '')), e.by || '', fmtDate(e.t), Number(c.q)])));
+    const wsCe = XLSX.utils.aoa_to_sheet(ceRows);
+    for (let i = 1; i < ceRows.length; i++) {
+      if (ceRows[i][0]) wsCe[XLSX.utils.encode_cell({ r: i, c: 0 })] = codeCell(ceRows[i][0]);
+      if (ceRows[i][1]) wsCe[XLSX.utils.encode_cell({ r: i, c: 1 })] = codeCell(ceRows[i][1]);
+    }
+    wsCe['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 20 }, { wch: 14 }, { wch: 17 }, { wch: 24 }];
+    putSheet(wb, SHEET_COUNTS, wsCe);
+
     return XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
+  }
+
+  /** Palet özet hücresi: tek değer sayı, farklı değerler "10 / 12" metni. */
+  function packCell(v) {
+    return Array.isArray(v) ? { t: 's', v: v.join(' / ') } : { t: 'n', v: Number(v) };
   }
 
   function putSheet(wb, name, ws) {

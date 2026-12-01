@@ -23,8 +23,9 @@ birkaç saniye içinde diğer ekranlara ve Excel çıktısına yansır. Telefond
 2. Ürün kartı açılır, imleç **Stok adedi** kutusuna gelir. Adedi yazıp **Enter** (veya Kaydet).
 3. İmleç tekrar barkod kutusuna döner; sıradaki ürünü okutun.
 
-- Ürün daha önce sayıldıysa kartın üstünde **Daha önce eklenen adet** (palet / koli bilgisi, kimin ve ne zaman
-  saydığı) görünür; yeni adet yazılırsa **değiştirilir**.
+- Aynı ürün birden fazla kez sayılabilir (farklı raflar / paletler): her sayım ayrı **giriş** olarak saklanır ve
+  ürünün **Stok Adedi girişlerin toplamıdır**. Kartın üstünde toplam ve tüm girişler (adet, palet / koli, kişi, tarih)
+  görünür; yanlış bir giriş çöp kutusuyla tek başına silinir. *(Önceki sürümde girilmiş sayımlar olduğu gibi kalır.)*
 - Adedin altında isteğe bağlı **Palet adedi**, **Bir paletteki koli adedi**, **Bir kolideki ürün adedi** alanları
   vardır (Tab ile geçilir). Üçü de doluysa çarpımı bilgi olarak gösterilir. Excel’de *Palet Adedi*,
   *Paletteki Koli Adedi*, *Kolideki Ürün Adedi* sütunlarına yazılır.
@@ -86,6 +87,7 @@ yazma izni verin (cPanel → izinler → 755).
 | Yeni Ürünler | Barkod, Ürün Adı, Marka, Durum (*Yeni Ürün* / *Bulunamadı*), Not, Tarih, Ekleyen, Stok Adedi |
 | Tarama Geçmişi | Her işlemin tarihi, barkodu, sonucu, ürün adı ve okutan kişi |
 | Düzenlenenler | Düzenlenen her alan: stok kodu, ürün adı, alan, eski değer, yeni değer, düzenleyen, tarih |
+| Sayım Girişleri | Her sayım girişi ayrı satırda: stok kodu, barkod, ürün adı, adet, palet / koli / ürün adedi, sayan, tarih, ürünün toplam stok adedi |
 
 Yanlış eklenen barkod veya ürün *Kayıtlar* sekmesinden çöp kutusu ile geri alınabilir (ekipte herkes için geri alınır).
 
