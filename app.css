@@ -515,3 +515,24 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 @media (min-width: 1024px) {
   .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; max-width: 1100px; }
 }
+
+/* ======================================================================
+   Kopyalama ve ürün düzenleme
+   ====================================================================== */
+.code-copy { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; vertical-align: middle; }
+.copy-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--muted); cursor: pointer; flex: none;
+}
+.copy-btn svg { width: 16px; height: 16px; }
+.copy-btn:hover { background: var(--surface-2); color: var(--primary); }
+.copy-btn.done { color: var(--ok); }
+.result-meta .copy-btn, .count-meta .copy-btn { width: 30px; height: 30px; }
+.edit-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.edit-grid .field small { font-weight: 400; font-size: 12px; }
+.edit-grid .field input { height: 46px; font-size: 16px; }
+.edit-grid .tag { font-style: normal; margin-left: 4px; }
+@media (min-width: 700px) {
+  .edit-grid { grid-template-columns: 1fr 1fr; }
+  .edit-grid .field.wide { grid-column: 1 / -1; }
+}

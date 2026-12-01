@@ -132,6 +132,7 @@
           <button class="chip" data-f="checked">Kontrol edildi</button>
           <button class="chip" data-f="newbc">Yeni barkodlu</button>
           <button class="chip" data-f="nobc">Barkodsuz</button>
+          <button class="chip" data-f="edited">Düzenlenenler</button>
         </div>
         <div class="muted small" id="listCount"></div>
       </div>
@@ -283,6 +284,18 @@
 
       <!-- ürün detayı -->
       <div class="sheet-body" id="stepDetail" hidden></div>
+
+      <!-- ürün düzenleme -->
+      <form class="sheet-body" id="stepEdit" hidden autocomplete="off">
+        <p class="muted small">Excel’deki tüm bilgileri düzenleyebilirsiniz. Değişiklikler ekipteki herkese yansır;
+          Excel çıktısında ürünün satırına yazılır ve <b>Düzenlenenler</b> sayfasında eski / yeni değeriyle listelenir.</p>
+        <div class="edit-grid" id="editFields"></div>
+        <div class="sheet-foot inline">
+          <button type="submit" class="btn btn-primary btn-block">Kaydet</button>
+          <button type="button" class="btn btn-ghost btn-block" id="editCancel">Vazgeç</button>
+          <button type="button" class="btn btn-danger-ghost btn-block" id="editReset" hidden>Orijinal değerlere dön</button>
+        </div>
+      </form>
     </div>
   </div>
 

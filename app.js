@@ -11,6 +11,7 @@
   const DEFAULT_FILE = 'data/urun-listesi.xlsx';
   const SHEET_NEW = 'Yeni Ürünler';
   const SHEET_LOG = 'Tarama Geçmişi';
+  const SHEET_EDIT = 'Düzenlenenler';
   const COL_NEW = 'Yeni Barkod';
   const COL_STATUS = 'Kontrol Durumu';
   const COL_DATE = 'Kontrol Tarihi';
@@ -137,6 +138,8 @@
   //   del_newprod yeni ürün / bulunamadı kaydı silindi
   //   count       stok sayımı (r veya pid, qty) — son girilen adet geçerlidir
   //   count_del   sayım kaydı silindi
+  //   edit        ürün bilgileri düzenlendi (fields: [{ c: sütun, h: başlık, n: kaçıncı aynı başlık, v: yeni değer }])
+  //   edit_reset  üründeki düzenlemeler geri alındı
   let events = new Map();      // id → olay (bu cihazın ve ekibin tüm olayları)
   let outbox = new Set();      // ortak listeye henüz gönderilmemiş olay id'leri
   let meta = { lastExport: '', epoch: '', cursor: 0 };
@@ -149,6 +152,7 @@
       newProducts: [], // [{ id, barcode, name, brand, note, status, t, by }]
       log: [],         // [{ t, code, result, name, by }]
       counts: {},      // { satırNo | 'n:<yeni ürün id>': { q: adet, t, by } }  stok sayımı
+      edits: {},       // { satırNo: { sütunNo: { v: yeni değer, t, by } } }  ürün düzenlemeleri
       dirty: 0,        // son dışa aktarımdan beri gelen değişiklik sayısı
     };
   }
@@ -233,9 +237,25 @@
           log('Sayım silindi');
           break;
         }
+        case 'edit': {
+          const r = evRows(ev)[0];
+          if (r !== undefined) {
+            const e = st.edits[r] || (st.edits[r] = {});
+            (ev.fields || []).forEach((f) => { const c = resolveCol(f); if (c >= 0) e[c] = { v: String(f.v ?? ''), t: ev.t, by }; });
+          }
+          log('Düzenlendi');
+          break;
+        }
+        case 'edit_reset': {
+          const r = evRows(ev)[0];
+          if (r !== undefined) delete st.edits[r];
+          log('Düzenleme geri alındı');
+          break;
+        }
         default: break;
       }
     }
+    applyEdits(st);
     // Ekipten biri aynı barkodu bir ürüne eklediyse "Bulunamadı" kaydı düşer
     const addedKeys = new Set(Object.values(st.added).flat().map(codeKey));
     st.newProducts = st.newProducts.filter((n) => !(n.status === S.NOTFOUND && addedKeys.has(codeKey(n.barcode))));
@@ -318,7 +338,7 @@
     const wb = XLSX.read(buf, { type: 'array' });
     let sheetName = null, rows = null, h = -1;
     for (const name of wb.SheetNames) {
-      if (name === SHEET_NEW || name === SHEET_LOG) continue;
+      if (name === SHEET_NEW || name === SHEET_LOG || name === SHEET_EDIT) continue;
       const r = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null, blankrows: true });
       const hi = findHeader(r);
       if (hi >= 0) { sheetName = name; rows = r; h = hi; break; }
@@ -354,19 +374,15 @@
       const codes = uniq(cols.barcodes.flatMap((c) => splitCodes(r[c])));
       if ((name == null || String(name).trim() === '') && codes.length === 0) continue;
       const get = (c) => (c >= 0 && r[c] != null ? String(r[c]).trim() : '');
-      products.push({
+      const f = deriveFields(r, cols);
+      products.push(Object.assign({
         r: i,
-        name: get(cols.name),
-        brand: get(cols.brand),
-        code: get(cols.code),
-        other: get(cols.other),
-        cat: [get(cols.cat), get(cols.sub)].filter(Boolean).join(' › '),
-        qty: [get(cols.qty), get(cols.unit)].filter(Boolean).join(' '),
-        codes,
+        cells: r, // Excel satırının ham değerleri (düzenleme için)
+        orig: f,
         fileNew: cols.newbc >= 0 ? splitCodes(r[cols.newbc]) : [],
         fileStatus: get(cols.status),
         fileDate: get(cols.date),
-      });
+      }, f));
     }
 
     // Daha önce dışa aktarılmış dosyadaki "Yeni Ürünler" ve "Tarama Geçmişi" sayfalarını geri oku
@@ -390,7 +406,6 @@
     }
 
     const brands = uniq(products.map((p) => p.brand).filter(Boolean)).sort((a, b) => a.localeCompare(b, 'tr'));
-    products.forEach((p) => { p.hay = normText([p.name, p.brand, p.code, p.other, p.cat].join(' ')); p.nName = normText(p.name); });
 
     // Kayıtlar ürüne Satıcı Stok Kodu ile bağlanır: liste sıralansa / ürün eklenip çıkarılsa da doğru ürüne düşer.
     // Stok kodu boş ya da tekrarlıysa barkod (o da yoksa satır) kullanılır.
@@ -405,6 +420,176 @@
     const byCode = new Map(); // ana barkod → satırlar (eski kayıtları eşleştirmek için)
     products.forEach((p) => p.codes.forEach((c) => { const k = codeKey(c); byCode.set(k, (byCode.get(k) || []).concat(p.r)); }));
     return { sheetName, headerRow: h, header, cols, products, byRow: new Map(products.map((p) => [p.r, p])), byKey, byCode, weakKeys, brands, newProducts, log };
+  }
+
+  /** Excel satırından ekranda kullanılan alanları üretir (düzenlenmiş değerlerle de çağrılır). */
+  function deriveFields(r, cols) {
+    const get = (c) => (c >= 0 && r[c] != null ? String(r[c]).trim() : '');
+    const f = {
+      name: get(cols.name),
+      brand: get(cols.brand),
+      code: get(cols.code),
+      other: get(cols.other),
+      cat: [get(cols.cat), get(cols.sub)].filter(Boolean).join(' › '),
+      qty: [get(cols.qty), get(cols.unit)].filter(Boolean).join(' '),
+      codes: uniq(cols.barcodes.flatMap((c) => splitCodes(r[c]))),
+    };
+    f.hay = normText([f.name, f.brand, f.code, f.other, f.cat].join(' '));
+    f.nName = normText(f.name);
+    return f;
+  }
+
+  // ------------------------------------------------------------------
+  // Ürün düzenleme
+  // ------------------------------------------------------------------
+  /** Hücre değerinin metin hali (karşılaştırma ve form için). */
+  const cellText = (v) => (v === null || v === undefined ? '' : String(v).trim());
+
+  /** Düzenlenebilir sütunlar: Excel'deki tüm başlıklar (programın yazdığı sütunlar hariç). */
+  function editableCols() {
+    if (!book) return [];
+    const skip = new Set([book.cols.newbc, book.cols.status, book.cols.date, book.cols.by, book.cols.count].filter((c) => c >= 0));
+    const seen = {};
+    const out = [];
+    book.header.forEach((h, c) => {
+      if (!h || skip.has(c)) return;
+      const k = normText(h);
+      seen[k] = (seen[k] || 0) + 1;
+      out.push({ c, h, n: seen[k], label: seen[k] > 1 ? `${h} (${seen[k]})` : h });
+    });
+    return out;
+  }
+
+  /** Olaydaki sütunu bu listedeki sütuna eşler (liste değişse de başlık adından bulunur). */
+  function resolveCol(f) {
+    if (!book) return -1;
+    if (normText(book.header[f.c]) === normText(f.h)) return f.c;
+    let n = 0;
+    for (let c = 0; c < book.header.length; c++) {
+      if (normText(book.header[c]) === normText(f.h) && ++n === (f.n || 1)) return c;
+    }
+    return -1;
+  }
+
+  /** Düzenlemeleri ürünlere uygular (orijinalden farklı olanlar). */
+  function applyEdits(st) {
+    if (!book) return;
+    for (const p of book.products) {
+      const ed = st.edits[p.r];
+      const diff = ed ? Object.keys(ed).filter((c) => ed[c].v !== cellText(p.cells[c])) : [];
+      if (diff.length) {
+        const cells = p.cells.slice();
+        diff.forEach((c) => { cells[c] = ed[c].v; });
+        Object.assign(p, deriveFields(cells, book.cols));
+        p.edited = diff.map(Number);
+      } else if (p.edited) {
+        Object.assign(p, p.orig);
+        p.edited = null;
+      }
+    }
+  }
+
+  /** Ürünün düzenlenmiş hali (hücre değerleri). */
+  function currentCells(p) {
+    const cells = p.cells.slice();
+    const ed = state.edits[p.r] || {};
+    Object.keys(ed).forEach((c) => { cells[c] = ed[c].v; });
+    return cells;
+  }
+
+  let editRow = null;
+
+  function openEdit(r) {
+    const p = book.byRow.get(r);
+    if (!p) return;
+    editRow = r;
+    const cells = currentCells(p);
+    const ed = state.edits[r] || {};
+    $('sheetHead').className = 'sheet-head info';
+    $('sheetKicker').textContent = 'Ürünü düzenle';
+    $('sheetTitle').textContent = p.orig.code || p.code || '—';
+    $('editFields').innerHTML = editableCols().map((col) => {
+      const orig = cellText(p.cells[col.c]);
+      const cur = cellText(cells[col.c]);
+      const changed = ed[col.c] && cur !== orig;
+      const wide = col.c === book.cols.name;
+      return `<label class="field${wide ? ' wide' : ''}">
+        <span>${esc(col.label)}${changed ? ' <em class="tag info">düzenlendi</em>' : ''}</span>
+        <input type="text" data-c="${col.c}" value="${esc(cur)}" autocomplete="off" spellcheck="false">
+        ${changed ? `<small class="muted">Orijinal: ${esc(orig) || '(boş)'} · ${esc(ed[col.c].by || '')} ${fmtDate(ed[col.c].t)}</small>` : ''}
+      </label>`;
+    }).join('');
+    $('editReset').hidden = !p.edited;
+    openSheet('edit');
+    const first = $('editFields').querySelector('input');
+    if (first && !isTouch()) first.focus();
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    const p = book.byRow.get(editRow);
+    if (!p) { closeSheet(false); return; }
+    const cells = currentCells(p);
+    const cols = editableCols();
+    const fields = [];
+    $('editFields').querySelectorAll('input[data-c]').forEach((inp) => {
+      const c = +inp.dataset.c;
+      const v = inp.value.trim();
+      if (v !== cellText(cells[c])) {
+        const col = cols.find((x) => x.c === c);
+        fields.push({ c, h: col.h, n: col.n, v });
+      }
+    });
+    if (!fields.length) { toast('Değişiklik yok'); openDetail(editRow); return; }
+    if (fields.some((f) => f.c === book.cols.name && !f.v)) { toast('Ürün adı boş bırakılamaz'); return; }
+    // barkod başka bir üründe kayıtlı mı?
+    for (const f of fields.filter((x) => book.cols.barcodes.includes(x.c) && x.v)) {
+      const other = splitCodes(f.v).flatMap(lookup).find((h) => !(h.kind === 'p' && h.ref === p.r));
+      if (other) {
+        const nm = other.kind === 'p' ? book.byRow.get(other.ref).name : (state.newProducts.find((x) => x.id === other.ref) || {}).name;
+        const ok = await confirmBox('Barkod başka üründe kayıtlı', `<p><span class="mono">${esc(f.v)}</span> şu üründe de kayıtlı:</p><p><b>${esc(nm || '')}</b></p><p>Yine de kaydedilsin mi?</p>`, 'Kaydet');
+        if (!ok) return;
+        break;
+      }
+    }
+    commit({ type: 'edit', r: p.r, pk: p.key, stok: p.orig.code, name: p.name, code: p.codes[0] || '', fields });
+    toast('Ürün güncellendi');
+    openDetail(p.r);
+  }
+
+  async function resetEdit() {
+    const p = book.byRow.get(editRow);
+    if (!p) return;
+    const ok = await confirmBox('Orijinal değerlere dönülsün mü?', `<p><b>${esc(p.name)}</b></p><p>Bu üründeki tüm düzenlemeler geri alınır.</p>`, 'Geri al', true);
+    if (!ok) return;
+    commit({ type: 'edit_reset', r: p.r, pk: p.key, stok: p.orig.code, name: p.orig.name, code: p.orig.codes[0] || '' });
+    toast('Düzenlemeler geri alındı');
+    openDetail(p.r);
+  }
+
+  // ------------------------------------------------------------------
+  // Barkod kopyalama
+  // ------------------------------------------------------------------
+  const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  const copyBtn = (v) => (v ? `<button type="button" class="copy-btn" data-copy="${esc(v)}" title="Kopyala" aria-label="Barkodu kopyala">${COPY_ICON}</button>` : '');
+  const codeWithCopy = (v) => (v ? `<span class="code-copy"><span class="mono">${esc(v)}</span>${copyBtn(v)}</span>` : '');
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
   }
 
   // ------------------------------------------------------------------
@@ -695,7 +880,7 @@
         commit({ type: 'scan', code, res: S.MATCH, rows, pks: rows.map((r) => book.byRow.get(r).key), via: viaNew ? 'new' : 'main', name: p.name, stok: p.code, brand: p.brand });
         const extra = hits.length > 1 ? `<div class="small">⚠ Bu barkod listede ${hits.length} üründe kayıtlı</div>` : '';
         showResult('ok', 'EŞLEŞİYOR ✓', p.name,
-          `${esc(code)} · Stok: ${esc(p.code)}${p.brand ? ' · ' + esc(p.brand) : ''}${viaNew ? ' · <b>Yeni Barkod ile</b>' : ''}${extra}`);
+          `${codeWithCopy(code)} · Stok: ${esc(p.code)}${p.brand ? ' · ' + esc(p.brand) : ''}${viaNew ? ' · <b>Yeni Barkod ile</b>' : ''}${extra}`);
         beep('ok');
       } else {
         const n = state.newProducts.find((x) => x.id === first.ref);
@@ -744,6 +929,7 @@
     $('footSearch').hidden = mode !== 'nomatch';
     $('stepNew').hidden = mode !== 'newprod';
     $('stepDetail').hidden = mode !== 'detail';
+    $('stepEdit').hidden = mode !== 'edit';
   }
 
   function closeSheet(logNoMatch = true) {
@@ -907,22 +1093,27 @@
     $('sheetKicker').textContent = 'Ürün detayı';
     $('sheetTitle').textContent = p.code || '—';
     $('stepDetail').innerHTML = `
-      <p class="detail-name">${esc(p.name)}</p>
+      <p class="detail-name">${esc(p.name)}${p.edited ? ' <span class="tag info">Düzenlendi</span>' : ''}</p>
       <dl class="kv">
         <dt>Marka</dt><dd>${esc(p.brand) || '—'}</dd>
         <dt>Stok kodu</dt><dd>${esc(p.code) || '—'}</dd>
         ${p.other ? `<dt>Diğer kod</dt><dd>${esc(p.other)}</dd>` : ''}
-        <dt>Barkod</dt><dd class="mono">${main.length ? esc(main.join(', ')) : '<span class="tag muted">Yok</span>'}</dd>
-        <dt>Yeni barkod</dt><dd class="mono">${extra.length ? esc(extra.join(', ')) : '—'}</dd>
+        <dt>Barkod</dt><dd>${main.length ? main.map(codeWithCopy).join(' ') : '<span class="tag muted">Yok</span>'}</dd>
+        <dt>Yeni barkod</dt><dd>${extra.length ? extra.map(codeWithCopy).join(' ') : '—'}</dd>
         ${p.cat ? `<dt>Kategori</dt><dd>${esc(p.cat)}</dd>` : ''}
         ${p.qty ? `<dt>Miktar</dt><dd>${esc(p.qty)}</dd>` : ''}
         <dt>Stok adedi</dt><dd>${state.counts[r] ? `<b>${fmtQty(state.counts[r].q)}</b> <span class="muted small">${fmtDate(state.counts[r].t)}${state.counts[r].by ? ' · ' + esc(state.counts[r].by) : ''}</span>` : '<span class="tag muted">Sayılmadı</span>'}</dd>
         <dt>Kontrol</dt><dd>${chk ? `<span class="tag ${chk.s === S.MATCH ? 'ok' : 'info'}">${esc(chk.s)}</span> <span class="muted small">${fmtDate(chk.t)}${chk.by ? ' · ' + esc(chk.by) : ''}</span>` : (p.fileStatus ? `<span class="tag muted">${esc(p.fileStatus)}</span> <span class="muted small">${esc(p.fileDate)}</span>` : '<span class="tag muted">Kontrol edilmedi</span>')}</dd>
       </dl>
+      <button type="button" class="btn btn-secondary btn-block" id="detailEdit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4"/></svg>
+        Ürünü Düzenle
+      </button>
       <form id="detailForm" class="manual" autocomplete="off">
         <input id="detailCode" type="text" inputmode="numeric" placeholder="Bu ürüne yeni barkod ekle" aria-label="Yeni barkod">
         <button class="btn btn-primary" type="submit">Ekle</button>
       </form>`;
+    $('detailEdit').addEventListener('click', () => openEdit(r));
     $('detailForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const code = cleanCode($('detailCode').value);
@@ -1032,7 +1223,7 @@
     countTarget = target;
     const prev = state.counts[info.key];
     $('countName').textContent = info.name;
-    $('countMeta').innerHTML = [info.brand && esc(info.brand), info.stok && 'Stok kodu: ' + esc(info.stok), info.code && `<span class="mono">${esc(info.code)}</span>`, info.isNew && '<span class="tag info">Yeni ürün</span>']
+    $('countMeta').innerHTML = [info.brand && esc(info.brand), info.stok && 'Stok kodu: ' + esc(info.stok), info.code && codeWithCopy(info.code), info.isNew && '<span class="tag info">Yeni ürün</span>']
       .filter(Boolean).join(' · ');
     $('countPrev').innerHTML = prev
       ? `Kayıtlı stok adedi: <b>${fmtQty(prev.q)}</b> <span class="muted">(${fmtDate(prev.t)}${prev.by ? ' · ' + esc(prev.by) : ''})</span> — yeni adet yazılırsa değiştirilir.`
@@ -1090,7 +1281,7 @@
       return `<li class="item" data-ckey="${esc(key)}">
         <div class="item-main">
           <div class="item-title">${esc(info.name)}</div>
-          <div class="item-sub"><span class="mono">${esc(info.code)}</span><span>${fmtTime(c.t)}</span>${byTag(c.by)}</div>
+          <div class="item-sub">${codeWithCopy(info.code)}<span>${fmtTime(c.t)}</span>${byTag(c.by)}</div>
         </div>
         <span class="count-qty">${fmtQty(c.q)}</span>
         <button class="del-btn" data-cdel="${esc(key)}" aria-label="Sayımı sil">${trash}</button>
@@ -1252,7 +1443,7 @@
       return `<tr data-r="${p.r}">
         <td class="c-dot"><span class="dot ${cls}"></span></td>
         <td class="mono">${esc(p.code)}</td>
-        <td class="c-name">${hl ? highlight(p.name, q) : esc(p.name)}</td>
+        <td class="c-name">${hl ? highlight(p.name, q) : esc(p.name)}${p.edited ? ' <span class="tag info" title="Düzenlendi">✎</span>' : ''}</td>
         <td>${esc(p.brand)}</td>
         <td class="mono">${main.length ? esc(main.join(', ')) : '<span class="tag muted">Yok</span>'}</td>
         <td class="mono">${extra.length ? `<span class="tag info">${esc(extra.join(', '))}</span>` : ''}</td>
@@ -1274,6 +1465,7 @@
         case 'unchecked': return !state.checked[p.r];
         case 'newbc': return extra.length > 0;
         case 'nobc': return main.length === 0 && extra.length === 0;
+        case 'edited': return !!p.edited;
         default: return true;
       }
     });
@@ -1289,7 +1481,7 @@
       return `<li class="item" data-r="${p.r}">
         <span class="dot ${chk ? (chk.s === S.MATCH ? 'ok' : 'info') : 'none'}"></span>
         <div class="item-main">
-          <div class="item-title">${normText(q) ? highlight(p.name, q) : esc(p.name)}</div>
+          <div class="item-title">${normText(q) ? highlight(p.name, q) : esc(p.name)}${p.edited ? ' <span class="tag info">✎</span>' : ''}</div>
           <div class="item-sub"><span>${esc(p.brand)}</span><span class="mono">${main.length ? esc(main[0]) : 'Barkodsuz'}</span>${extra.length ? `<span class="tag info">+${extra.length} yeni</span>` : ''}${state.counts[p.r] ? `<span class="tag ok">Stok: ${fmtQty(state.counts[p.r].q)}</span>` : ''}</div>
         </div>
         <div class="item-side">${tag}</div>
@@ -1409,6 +1601,19 @@
       }
       const cnt = state.counts[p.r];
       if (cnt) ws[XLSX.utils.encode_cell({ r: p.r, c: cCount })] = { t: 'n', v: Number(cnt.q) };
+      // düzenlenen hücreler
+      (p.edited || []).forEach((c) => {
+        const v = state.edits[p.r][c].v;
+        const addr = XLSX.utils.encode_cell({ r: p.r, c });
+        const old = ws[addr];
+        const num = v.replace(',', '.');
+        if (v === '') delete ws[addr];
+        else if (/^-?\d{1,15}(\.\d+)?$/.test(num) && !/^-?0\d/.test(num)) {
+          ws[addr] = { t: 'n', v: Number(num) };
+          if (old && old.z) ws[addr].z = old.z;
+          else if (/^\d{7,}$/.test(num)) ws[addr].z = '0'; // barkod gibi uzun sayılar bilimsel gösterime dönmesin
+        } else ws[addr] = { t: 's', v };
+      });
     }
     range.e.c = Math.max(range.e.c, lastCol);
     ws['!ref'] = XLSX.utils.encode_range(range);
@@ -1435,6 +1640,19 @@
     for (let i = 1; i < lgRows.length; i++) wsLog[XLSX.utils.encode_cell({ r: i, c: 1 })] = codeCell(lgRows[i][1]);
     wsLog['!cols'] = [{ wch: 17 }, { wch: 16 }, { wch: 22 }, { wch: 50 }, { wch: 16 }];
     putSheet(wb, SHEET_LOG, wsLog);
+
+    // Düzenlenenler sayfası: orijinal → yeni değer
+    const edRows = [['Satıcı Stok Kodu', 'Ürün Adı', 'Alan', 'Eski Değer', 'Yeni Değer', 'Düzenleyen', 'Tarih']];
+    const colLabel = Object.fromEntries(editableCols().map((x) => [x.c, x.label]));
+    for (const p of book.products) {
+      (p.edited || []).forEach((c) => {
+        const e = state.edits[p.r][c];
+        edRows.push([p.orig.code, p.name, colLabel[c] || book.header[c] || `Sütun ${c + 1}`, cellText(p.cells[c]), e.v, e.by || '', fmtDate(e.t)]);
+      });
+    }
+    const wsEd = XLSX.utils.aoa_to_sheet(edRows);
+    wsEd['!cols'] = [{ wch: 16 }, { wch: 50 }, { wch: 22 }, { wch: 30 }, { wch: 30 }, { wch: 16 }, { wch: 17 }];
+    putSheet(wb, SHEET_EDIT, wsEd);
 
     return XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
   }
@@ -1972,6 +2190,21 @@
     bindKeyboard();
     $('btnReset').addEventListener('click', resetAll);
     $('welcomeForm').addEventListener('submit', onWelcome);
+    $('stepEdit').addEventListener('submit', saveEdit);
+    $('editCancel').addEventListener('click', () => openDetail(editRow));
+    $('editReset').addEventListener('click', resetEdit);
+    // Kopyalama düğmeleri (yakalama aşamasında: satıra tıklama sayılmasın)
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest && e.target.closest('[data-copy]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ok = await copyText(b.dataset.copy);
+      b.classList.toggle('done', ok);
+      setTimeout(() => b.classList.remove('done'), 1200);
+      toast(ok ? `Kopyalandı: ${b.dataset.copy}` : 'Kopyalanamadı');
+      focusScan();
+    }, true);
     $('listFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; onListFile(f); });
     $('listReset').addEventListener('click', resetList);
     const lc = $('listCard');

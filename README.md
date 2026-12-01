@@ -31,6 +31,19 @@ birkaç saniye içinde diğer ekranlara ve Excel çıktısına yansır. Telefond
 - Excel çıktısında ana listeye **Stok Adedi** sütunu eklenir ve sayılan adet yazılır
   (*Yeni Ürünler* sayfasındaki ürünler sayıldıysa orada da **Stok Adedi** sütunu bulunur).
 
+## Ürün düzenleme
+
+*Ürünler* sekmesinde ürüne tıklayın → **Ürünü Düzenle**. Excel’deki tüm sütunlar (stok kodu, barkod, marka, ürün adı,
+kategori, miktar, birim, diğer kodlar…) düzenlenebilir.
+
+- Değişiklikler ekipteki herkese yansır; düzenlenen barkod hemen eşleşir, ürün adı aramada yeni haliyle bulunur.
+- Düzenlenen ürünler *Ürünler* tablosunda ✎ işaretiyle görünür; **Düzenlenenler** filtresiyle listelenir.
+- **Orijinal değerlere dön** üründeki düzenlemeleri geri alır.
+- Excel çıktısında yeni değerler ürünün satırına yazılır ve ayrı **Düzenlenenler** sayfasında her değişiklik
+  *Satıcı Stok Kodu, Ürün Adı, Alan, Eski Değer, Yeni Değer, Düzenleyen, Tarih* olarak listelenir.
+
+Barkodların yanındaki kopyala simgesi (Tara sonucu, Sayım kartı, son sayılanlar, ürün detayı) barkodu panoya kopyalar.
+
 ## Hostinge yükleme
 
 Gereken: **PHP** destekli bir hosting (cPanel / Plesk vb. paylaşımlı hostinglerin hepsinde vardır) ve **SSL (https)**.
@@ -68,6 +81,7 @@ yazma izni verin (cPanel → izinler → 755).
 | Ürün Stok Kartı Ana Dosya | Sabit liste + **Yeni Barkod**, **Kontrol Durumu**, **Kontrol Tarihi**, **Kontrol Eden**, **Stok Adedi** |
 | Yeni Ürünler | Barkod, Ürün Adı, Marka, Durum (*Yeni Ürün* / *Bulunamadı*), Not, Tarih, Ekleyen, Stok Adedi |
 | Tarama Geçmişi | Her işlemin tarihi, barkodu, sonucu, ürün adı ve okutan kişi |
+| Düzenlenenler | Düzenlenen her alan: stok kodu, ürün adı, alan, eski değer, yeni değer, düzenleyen, tarih |
 
 Yanlış eklenen barkod veya ürün *Kayıtlar* sekmesinden çöp kutusu ile geri alınabilir (ekipte herkes için geri alınır).
 
