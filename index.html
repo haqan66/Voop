@@ -104,9 +104,18 @@
         </div>
         <form id="qtyForm" class="qty-row" autocomplete="off">
           <label class="qty-label" for="qtyInput">Stok adedi</label>
-          <input id="qtyInput" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0">
+          <input id="qtyInput" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Adet yazın">
           <button class="btn btn-ok" type="submit">Kaydet</button>
           <button class="btn btn-ghost" type="button" id="qtyCancel">Vazgeç</button>
+          <div class="pack-row">
+            <label class="pack-field"><span>Palet adedi</span>
+              <input id="packPal" type="text" inputmode="decimal" placeholder="—"></label>
+            <label class="pack-field"><span>Bir paletteki koli adedi</span>
+              <input id="packKpp" type="text" inputmode="decimal" placeholder="—"></label>
+            <label class="pack-field"><span>Bir kolideki ürün adedi</span>
+              <input id="packUpk" type="text" inputmode="decimal" placeholder="—"></label>
+            <div class="pack-hint muted small" id="packHint">Zorunlu değil.</div>
+          </div>
         </form>
       </div>
 

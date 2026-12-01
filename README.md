@@ -23,7 +23,11 @@ birkaç saniye içinde diğer ekranlara ve Excel çıktısına yansır. Telefond
 2. Ürün kartı açılır, imleç **Stok adedi** kutusuna gelir. Adedi yazıp **Enter** (veya Kaydet).
 3. İmleç tekrar barkod kutusuna döner; sıradaki ürünü okutun.
 
-- Ürün daha önce sayıldıysa kayıtlı adet, kimin ve ne zaman saydığı görünür; yeni adet yazılırsa **değiştirilir**.
+- Ürün daha önce sayıldıysa kartın üstünde **Daha önce eklenen adet** (palet / koli bilgisi, kimin ve ne zaman
+  saydığı) görünür; yeni adet yazılırsa **değiştirilir**.
+- Adedin altında isteğe bağlı **Palet adedi**, **Bir paletteki koli adedi**, **Bir kolideki ürün adedi** alanları
+  vardır (Tab ile geçilir). Üçü de doluysa çarpımı bilgi olarak gösterilir. Excel’de *Palet Adedi*,
+  *Paletteki Koli Adedi*, *Kolideki Ürün Adedi* sütunlarına yazılır.
 - Adet yazmadan başka bir barkod okutulursa o ürüne geçilir; `Esc` / Vazgeç ile kart kapanır.
 - Ondalık adet yazılabilir (ör. `7,5`).
 - *Son sayılanlar* listesinden bir ürüne tıklayarak adedi düzeltebilir, çöp kutusu ile sayımı silebilirsiniz.
@@ -78,7 +82,7 @@ yazma izni verin (cPanel → izinler → 755).
 
 | Sayfa | İçerik |
 |---|---|
-| Ürün Stok Kartı Ana Dosya | Sabit liste + **Yeni Barkod**, **Kontrol Durumu**, **Kontrol Tarihi**, **Kontrol Eden**, **Stok Adedi** |
+| Ürün Stok Kartı Ana Dosya | Liste + **Yeni Barkod**, **Kontrol Durumu**, **Kontrol Tarihi**, **Kontrol Eden**, **Stok Adedi**, **Palet Adedi**, **Paletteki Koli Adedi**, **Kolideki Ürün Adedi** |
 | Yeni Ürünler | Barkod, Ürün Adı, Marka, Durum (*Yeni Ürün* / *Bulunamadı*), Not, Tarih, Ekleyen, Stok Adedi |
 | Tarama Geçmişi | Her işlemin tarihi, barkodu, sonucu, ürün adı ve okutan kişi |
 | Düzenlenenler | Düzenlenen her alan: stok kodu, ürün adı, alan, eski değer, yeni değer, düzenleyen, tarih |

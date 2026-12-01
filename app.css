@@ -536,3 +536,25 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
   .edit-grid { grid-template-columns: 1fr 1fr; }
   .edit-grid .field.wide { grid-column: 1 / -1; }
 }
+
+/* ---------- sayım: önceki adet ve palet / koli ---------- */
+.count-prev.has {
+  margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+  background: var(--info-soft); border: 1px solid var(--info);
+}
+.count-prev .prev-line { font-size: 17px; }
+.count-prev .prev-line b { font-size: 22px; color: var(--info); }
+.count-prev .prev-pack { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.qty-row input::placeholder { font-size: 18px; font-weight: 500; }
+.pack-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pack-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.pack-field input {
+  height: 50px; min-width: 0; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface); font-size: 20px; font-weight: 700; text-align: center; color: var(--text);
+}
+.pack-hint { grid-column: 1 / -1; }
+@media (max-width: 420px) { .pack-field { font-size: 12px; } }
+@media (max-width: 1023px) {
+  .qty-row .pack-row { order: 1; }
+  .qty-row .btn-ghost { order: 2; }
+}
