@@ -18,11 +18,18 @@
   const COL_DATE = 'Kontrol Tarihi';
   const COL_BY = 'Kontrol Eden';
   const COL_COUNT = 'Stok Adedi';
-  // stok sayımındaki isteğe bağlı paket bilgileri (sayım alanı → Excel sütunu)
+  // stok sayımındaki isteğe bağlı paket alanları (hepsi isteğe bağlı):
+  //   pal = palet adedi, kpp = koli adedi (palet yazıldıysa bir paletteki koli), upk = koli içi adet
   const PACK = [
-    { k: 'pal', id: 'packPal', col: 'Palet Adedi', label: 'palet' },
-    { k: 'kpp', id: 'packKpp', col: 'Paletteki Koli Adedi', label: 'koli/palet' },
-    { k: 'upk', id: 'packUpk', col: 'Kolideki Ürün Adedi', label: 'ürün/koli' },
+    { k: 'pal', id: 'packPal' },
+    { k: 'kpp', id: 'packKpp' },
+    { k: 'upk', id: 'packUpk' },
+  ];
+  // Excel'de ürün başına özet sütunlar: toplam palet, toplam koli, koli içi adet
+  const EXCEL_PACK = [
+    { k: 'pal', col: 'Palet Adedi', old: [] },
+    { k: 'koli', col: 'Koli Adedi', old: ['Paletteki Koli Adedi'] },
+    { k: 'upk', col: 'Koli İçi Adet', old: ['Kolideki Ürün Adedi'] },
   ];
   const POLL_MS = 4000; // ortak listeyi yoklama aralığı
   const SAME_CODE_COOLDOWN = 2500; // aynı barkodu tekrar saymamak için (ms)
@@ -313,10 +320,23 @@
     return rows.length ? String(rows[0]) : null;
   }
   function fmtQty(q) { return Number(q).toLocaleString('tr-TR', { maximumFractionDigits: 3 }); }
-  /** "2 palet · 10 koli/palet · 12 ürün/koli" (farklı girişlerde farklıysa "10 / 12") */
-  function packText(c) {
-    const fmt = (v) => (Array.isArray(v) ? v.map(fmtQty).join(' / ') : fmtQty(v));
-    return c ? PACK.filter((f) => c[f.k] !== undefined).map((f) => `${fmt(c[f.k])} ${f.label}`).join(' · ') : '';
+  const fmtV = (v) => (Array.isArray(v) ? v.map(fmtQty).join(' / ') : fmtQty(v));
+  /** Girişin toplam kolisi: palet yazıldıysa palet × koli, yoksa koli. */
+  function entryKoli(e) { return e.kpp === undefined ? undefined : (e.pal !== undefined ? e.pal * e.kpp : e.kpp); }
+  /** Tek giriş: "1 palet · 10 koli/palet · 5 adet/koli" — palet yoksa "10 koli · 5 adet/koli" */
+  function packText(e) {
+    if (!e) return '';
+    const hasPal = e.pal !== undefined;
+    return [hasPal && `${fmtQty(e.pal)} palet`,
+      e.kpp !== undefined && `${fmtQty(e.kpp)} ${hasPal ? 'koli/palet' : 'koli'}`,
+      e.upk !== undefined && `${fmtV(e.upk)} adet/koli`].filter(Boolean).join(' · ');
+  }
+  /** Ürünün tüm girişlerinin özeti: "2 palet · 25 koli · 5 adet/koli" */
+  function packSummary(c) {
+    if (!c) return '';
+    return [c.pal !== undefined && `${fmtQty(c.pal)} palet`,
+      c.koli !== undefined && `${fmtQty(c.koli)} koli`,
+      c.upk !== undefined && `${fmtV(c.upk)} adet/koli`].filter(Boolean).join(' · ');
   }
 
   /** Sayım girişlerinden toplamı ve özet palet bilgisini hesaplar. */
@@ -325,12 +345,14 @@
     c.q = es.reduce((a, e) => a + Number(e.q || 0), 0);
     c.t = es[es.length - 1].t;
     c.by = es[es.length - 1].by;
-    PACK.forEach((f) => {
-      const vals = es.filter((e) => e[f.k] !== undefined).map((e) => e[f.k]);
-      if (!vals.length) { delete c[f.k]; return; }
-      if (f.k === 'pal') c[f.k] = vals.reduce((a, v) => a + v, 0);   // paletler toplanır
-      else { const u = uniq(vals); c[f.k] = u.length === 1 ? u[0] : u; } // koli/palet, ürün/koli: farklıysa liste
-    });
+    const sum = (vals) => vals.reduce((a, v) => a + v, 0);
+    const pals = es.filter((e) => e.pal !== undefined).map((e) => e.pal);
+    const kolis = es.map(entryKoli).filter((v) => v !== undefined);
+    const upks = uniq(es.filter((e) => e.upk !== undefined).map((e) => e.upk));
+    if (pals.length) c.pal = sum(pals); else delete c.pal;         // paletler toplanır
+    if (kolis.length) c.koli = sum(kolis); else delete c.koli;     // toplam koli
+    if (upks.length) c.upk = upks.length === 1 ? upks[0] : upks; else delete c.upk; // farklıysa "5 / 6"
+    delete c.kpp;
   }
 
   function persist() {
@@ -411,9 +433,7 @@
       date: idx(COL_DATE),
       by: idx(COL_BY),
       count: idx(COL_COUNT),
-      p_pal: idx('Palet Adedi'),
-      p_kpp: idx('Paletteki Koli Adedi'),
-      p_upk: idx('Kolideki Ürün Adedi'),
+      ...Object.fromEntries(EXCEL_PACK.map((f) => ['p_' + f.k, [f.col, ...f.old].map(idx).find((i) => i >= 0) ?? -1])),
     };
 
     const products = [];
@@ -498,7 +518,7 @@
   function editableCols() {
     if (!book) return [];
     const skip = new Set([book.cols.newbc, book.cols.status, book.cols.date, book.cols.by, book.cols.count,
-      book.cols.p_pal, book.cols.p_kpp, book.cols.p_upk].filter((c) => c >= 0));
+      ...EXCEL_PACK.map((f) => book.cols['p_' + f.k])].filter((c) => c >= 0));
     const seen = {};
     const out = [];
     book.header.forEach((h, c) => {
@@ -1152,7 +1172,7 @@
         <dt>Yeni barkod</dt><dd>${extra.length ? extra.map(codeWithCopy).join(' ') : '—'}</dd>
         ${p.cat ? `<dt>Kategori</dt><dd>${esc(p.cat)}</dd>` : ''}
         ${p.qty ? `<dt>Miktar</dt><dd>${esc(p.qty)}</dd>` : ''}
-        <dt>Stok adedi</dt><dd>${state.counts[r] ? `<b>${fmtQty(state.counts[r].q)}</b>${state.counts[r].entries.length > 1 ? ` <span class="tag muted">${state.counts[r].entries.length} giriş</span>` : ''}${packText(state.counts[r]) ? ` <span class="small">(${esc(packText(state.counts[r]))})</span>` : ''} <span class="muted small">${fmtDate(state.counts[r].t)}${state.counts[r].by ? ' · ' + esc(state.counts[r].by) : ''}</span>` : '<span class="tag muted">Sayılmadı</span>'}</dd>
+        <dt>Stok adedi</dt><dd>${state.counts[r] ? `<b>${fmtQty(state.counts[r].q)}</b>${state.counts[r].entries.length > 1 ? ` <span class="tag muted">${state.counts[r].entries.length} giriş</span>` : ''}${packSummary(state.counts[r]) ? ` <span class="small">(${esc(packSummary(state.counts[r]))})</span>` : ''} <span class="muted small">${fmtDate(state.counts[r].t)}${state.counts[r].by ? ' · ' + esc(state.counts[r].by) : ''}</span>` : '<span class="tag muted">Sayılmadı</span>'}</dd>
         <dt>Kontrol</dt><dd>${chk ? `<span class="tag ${chk.s === S.MATCH ? 'ok' : 'info'}">${esc(chk.s)}</span> <span class="muted small">${fmtDate(chk.t)}${chk.by ? ' · ' + esc(chk.by) : ''}</span>` : (p.fileStatus ? `<span class="tag muted">${esc(p.fileStatus)}</span> <span class="muted small">${esc(p.fileDate)}</span>` : '<span class="tag muted">Kontrol edilmedi</span>')}</dd>
       </dl>
       <button type="button" class="btn btn-secondary btn-block" id="detailEdit">
@@ -1298,7 +1318,7 @@
     const trash = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
     box.innerHTML = `
       <div class="prev-line">${n > 1 ? 'Daha önce eklenen toplam adet' : 'Daha önce eklenen adet'}: <b>${fmtQty(prev.q)}</b>${n > 1 ? ` <span class="small">(${n} giriş)</span>` : ''}</div>
-      ${packText(prev) && n > 1 ? `<div class="prev-pack">Toplam: ${esc(packText(prev))}</div>` : ''}
+      ${packSummary(prev) && n > 1 ? `<div class="prev-pack">Toplam: ${esc(packSummary(prev))}</div>` : ''}
       <ul class="prev-entries${n === 1 ? ' single' : ''}">${prev.entries.slice().reverse().map((e) => `
         <li>
           <span class="pe-q">${fmtQty(e.q)}</span>
@@ -1314,6 +1334,8 @@
     $('countCard').hidden = true;
     $('qtyInput').value = '';
     if (activeTab() === 'count') resumeCamera();
+    // imleç hemen barkod kutusuna: hemen ardından okutulan barkodun ilk rakamı kaybolmasın
+    if (!isTouch() && activeTab() === 'count' && !sheetMode && $('confirm').hidden) $('countInput').focus({ preventScroll: true });
     focusScan();
   }
 
@@ -1347,11 +1369,14 @@
 
   /** Palet × koli × ürün dolduysa hesaplanan toplamı bilgi olarak gösterir. */
   function updatePackHint() {
-    const n = PACK.map((f) => Number(($(f.id).value || '').trim().replace(',', '.')));
-    const filled = PACK.filter((f) => $(f.id).value.trim()).length;
-    $('packHint').textContent = filled === 3 && n.every((x) => x > 0)
-      ? `Palet × koli × ürün = ${fmtQty(n[0] * n[1] * n[2])}`
-      : 'Zorunlu değil.';
+    const val = (id) => { const v = ($(id).value || '').trim().replace(',', '.'); return v && Number(v) > 0 ? Number(v) : null; };
+    const pal = val('packPal'), kpp = val('packKpp'), upk = val('packUpk');
+    $('packKppLabel').textContent = pal ? 'Bir paletteki koli adedi' : 'Koli adedi';
+    let hint = 'Hepsi isteğe bağlı. Palet yazmadan sadece koli adedi ve koli içi adet girebilirsiniz.';
+    if (pal && kpp && upk) hint = `Palet × koli × koli içi = ${fmtQty(pal * kpp * upk)}`;
+    else if (kpp && upk) hint = `Koli × koli içi = ${fmtQty(kpp * upk)}`;
+    else if (pal && kpp) hint = `Toplam koli = ${fmtQty(pal * kpp)}`;
+    $('packHint').textContent = hint;
   }
 
   function renderCount() {
@@ -1372,7 +1397,7 @@
       return `<li class="item" data-ckey="${esc(key)}">
         <div class="item-main">
           <div class="item-title">${esc(info.name)}</div>
-          <div class="item-sub">${codeWithCopy(info.code)}<span>${fmtTime(c.t)}</span>${byTag(c.by)}${c.entries.length > 1 ? `<span class="tag muted">${c.entries.length} giriş</span>` : ''}${packText(c) ? `<span>${esc(packText(c))}</span>` : ''}</div>
+          <div class="item-sub">${codeWithCopy(info.code)}<span>${fmtTime(c.t)}</span>${byTag(c.by)}${c.entries.length > 1 ? `<span class="tag muted">${c.entries.length} giriş</span>` : ''}${packSummary(c) ? `<span>${esc(packSummary(c))}</span>` : ''}</div>
         </div>
         <span class="count-qty">${fmtQty(c.q)}</span>
         <button class="del-btn" data-cdel="${esc(key)}" aria-label="Sayımı sil">${trash}</button>
@@ -1713,7 +1738,11 @@
     const cDate = ensureCol(book.cols.date, COL_DATE);
     const cBy = ensureCol(book.cols.by, COL_BY);
     const cCount = ensureCol(book.cols.count, COL_COUNT);
-    const cPack = PACK.map((f) => ensureCol(book.cols['p_' + f.k], f.col));
+    const cPack = EXCEL_PACK.map((f) => {
+      const c = ensureCol(book.cols['p_' + f.k], f.col);
+      ws[XLSX.utils.encode_cell({ r: hr, c })] = { t: 's', v: f.col }; // eski sütun adı varsa yenisiyle değiştir
+      return c;
+    });
 
     for (const p of book.products) {
       const added = state.added[p.r] || [];
@@ -1730,7 +1759,7 @@
       const cnt = state.counts[p.r];
       if (cnt) {
         ws[XLSX.utils.encode_cell({ r: p.r, c: cCount })] = { t: 'n', v: Number(cnt.q) };
-        PACK.forEach((f, i) => { if (cnt[f.k] !== undefined) ws[XLSX.utils.encode_cell({ r: p.r, c: cPack[i] })] = packCell(cnt[f.k]); });
+        EXCEL_PACK.forEach((f, i) => { if (cnt[f.k] !== undefined) ws[XLSX.utils.encode_cell({ r: p.r, c: cPack[i] })] = packCell(cnt[f.k]); });
       }
       // düzenlenen hücreler
       (p.edited || []).forEach((c) => {
@@ -1749,16 +1778,16 @@
     range.e.c = Math.max(range.e.c, lastCol);
     ws['!ref'] = XLSX.utils.encode_range(range);
     const cols = ws['!cols'] || [];
-    [cNew, cStat, cDate, cBy, cCount, ...cPack].forEach((c, i) => { if (!cols[c] || !cols[c].wch) cols[c] = { wch: [18, 20, 17, 16, 12, 12, 20, 20][i] }; });
+    [cNew, cStat, cDate, cBy, cCount, ...cPack].forEach((c, i) => { if (!cols[c] || !cols[c].wch) cols[c] = { wch: [18, 20, 17, 16, 12, 12, 12, 14][i] }; });
     ws['!cols'] = cols;
     ws['!autofilter'] = ws['!autofilter'] || { ref: XLSX.utils.encode_range({ s: { r: hr, c: range.s.c }, e: { r: range.e.r, c: range.e.c } }) };
 
     // Yeni Ürünler sayfası
-    const npRows = [['Barkod', 'Ürün Adı', 'Marka', 'Durum', 'Not', 'Tarih', 'Ekleyen', COL_COUNT, ...PACK.map((f) => f.col)]];
+    const npRows = [['Barkod', 'Ürün Adı', 'Marka', 'Durum', 'Not', 'Tarih', 'Ekleyen', COL_COUNT, ...EXCEL_PACK.map((f) => f.col)]];
     state.newProducts.forEach((n) => {
       const cnt = state.counts['n:' + n.id];
       npRows.push([n.barcode, n.name, n.brand, n.status, n.note, fmtDate(n.t), n.by || '', cnt ? Number(cnt.q) : '',
-        ...PACK.map((f) => (cnt && cnt[f.k] !== undefined ? (Array.isArray(cnt[f.k]) ? cnt[f.k].join(' / ') : Number(cnt[f.k])) : ''))]);
+        ...EXCEL_PACK.map((f) => (cnt && cnt[f.k] !== undefined ? (Array.isArray(cnt[f.k]) ? cnt[f.k].join(' / ') : Number(cnt[f.k])) : ''))]);
     });
     const wsNew = XLSX.utils.aoa_to_sheet(npRows);
     for (let i = 1; i < npRows.length; i++) wsNew[XLSX.utils.encode_cell({ r: i, c: 0 })] = codeCell(npRows[i][0]);
@@ -1787,19 +1816,20 @@
     putSheet(wb, SHEET_EDIT, wsEd);
 
     // Sayım Girişleri: aynı ürün için yapılan her sayım ayrı satırda
-    const ceRows = [['Satıcı Stok Kodu', 'Barkod', 'Ürün Adı', 'Adet', ...PACK.map((f) => f.col), 'Sayan', 'Tarih', 'Ürünün Toplam Stok Adedi']];
+    const ceRows = [['Satıcı Stok Kodu', 'Barkod', 'Ürün Adı', 'Adet', 'Palet Adedi', 'Paletteki Koli Adedi', 'Koli Adedi', 'Koli İçi Adet', 'Sayan', 'Tarih', 'Ürünün Toplam Stok Adedi']];
     Object.entries(state.counts)
       .map(([key, c]) => ({ key, c, info: countInfo(key.startsWith('n:') ? { kind: 'n', pid: key.slice(2) } : { kind: 'p', r: +key }) }))
       .filter((x) => x.info)
       .sort((a, b) => a.info.name.localeCompare(b.info.name, 'tr'))
       .forEach(({ c, info }) => c.entries.forEach((e) => ceRows.push([info.stok || '', info.code || '', info.name, Number(e.q),
-        ...PACK.map((f) => (e[f.k] !== undefined ? Number(e[f.k]) : '')), e.by || '', fmtDate(e.t), Number(c.q)])));
+        e.pal !== undefined ? e.pal : '', e.pal !== undefined && e.kpp !== undefined ? e.kpp : '', entryKoli(e) ?? '', e.upk !== undefined ? e.upk : '',
+        e.by || '', fmtDate(e.t), Number(c.q)])));
     const wsCe = XLSX.utils.aoa_to_sheet(ceRows);
     for (let i = 1; i < ceRows.length; i++) {
       if (ceRows[i][0]) wsCe[XLSX.utils.encode_cell({ r: i, c: 0 })] = codeCell(ceRows[i][0]);
       if (ceRows[i][1]) wsCe[XLSX.utils.encode_cell({ r: i, c: 1 })] = codeCell(ceRows[i][1]);
     }
-    wsCe['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 20 }, { wch: 14 }, { wch: 17 }, { wch: 24 }];
+    wsCe['!cols'] = [{ wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 17 }, { wch: 24 }];
     putSheet(wb, SHEET_COUNTS, wsCe);
 
     return XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });

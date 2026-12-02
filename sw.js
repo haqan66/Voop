@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma için uygulama dosyalarını önbelleğe alır.
-const CACHE = 'barkod-kontrol-v13';
+const CACHE = 'barkod-kontrol-v14';
 const ASSETS = [
   './',
   'index.html',

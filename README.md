@@ -26,9 +26,11 @@ birkaç saniye içinde diğer ekranlara ve Excel çıktısına yansır. Telefond
 - Aynı ürün birden fazla kez sayılabilir (farklı raflar / paletler): her sayım ayrı **giriş** olarak saklanır ve
   ürünün **Stok Adedi girişlerin toplamıdır**. Kartın üstünde toplam ve tüm girişler (adet, palet / koli, kişi, tarih)
   görünür; yanlış bir giriş çöp kutusuyla tek başına silinir. *(Önceki sürümde girilmiş sayımlar olduğu gibi kalır.)*
-- Adedin altında isteğe bağlı **Palet adedi**, **Bir paletteki koli adedi**, **Bir kolideki ürün adedi** alanları
-  vardır (Tab ile geçilir). Üçü de doluysa çarpımı bilgi olarak gösterilir. Excel’de *Palet Adedi*,
-  *Paletteki Koli Adedi*, *Kolideki Ürün Adedi* sütunlarına yazılır.
+- Adedin altında isteğe bağlı **Palet adedi**, **Koli adedi** ve **Koli içi adet** alanları vardır (Tab ile geçilir).
+  Palet yazmadan sadece koli adedi ve koli içi adet girilebilir; palet yazılırsa koli alanı *bir paletteki koli adedi*
+  olur. Kayıtlarda palet yazılmadıysa palet gösterilmez (ör. *10 koli · 5 adet/koli*).
+- Excel’de ürün başına toplamlar yazılır: *Palet Adedi* (toplam palet), *Koli Adedi* (toplam koli: paletli
+  girişlerde palet × koli), *Koli İçi Adet* (girişlerde farklıysa *5 / 10*).
 - Adet yazmadan başka bir barkod okutulursa o ürüne geçilir; `Esc` / Vazgeç ile kart kapanır.
 - Ondalık adet yazılabilir (ör. `7,5`).
 - *Son sayılanlar* listesinden bir ürüne tıklayarak adedi düzeltebilir, çöp kutusu ile sayımı silebilirsiniz.
@@ -83,11 +85,11 @@ yazma izni verin (cPanel → izinler → 755).
 
 | Sayfa | İçerik |
 |---|---|
-| Ürün Stok Kartı Ana Dosya | Liste + **Yeni Barkod**, **Kontrol Durumu**, **Kontrol Tarihi**, **Kontrol Eden**, **Stok Adedi**, **Palet Adedi**, **Paletteki Koli Adedi**, **Kolideki Ürün Adedi** |
+| Ürün Stok Kartı Ana Dosya | Liste + **Yeni Barkod**, **Kontrol Durumu**, **Kontrol Tarihi**, **Kontrol Eden**, **Stok Adedi**, **Palet Adedi**, **Koli Adedi**, **Koli İçi Adet** |
 | Yeni Ürünler | Barkod, Ürün Adı, Marka, Durum (*Yeni Ürün* / *Bulunamadı*), Not, Tarih, Ekleyen, Stok Adedi |
 | Tarama Geçmişi | Her işlemin tarihi, barkodu, sonucu, ürün adı ve okutan kişi |
 | Düzenlenenler | Düzenlenen her alan: stok kodu, ürün adı, alan, eski değer, yeni değer, düzenleyen, tarih |
-| Sayım Girişleri | Her sayım girişi ayrı satırda: stok kodu, barkod, ürün adı, adet, palet / koli / ürün adedi, sayan, tarih, ürünün toplam stok adedi |
+| Sayım Girişleri | Her sayım girişi ayrı satırda: stok kodu, barkod, ürün adı, adet, palet adedi, paletteki koli adedi, koli adedi, koli içi adet, sayan, tarih, ürünün toplam stok adedi |
 
 Yanlış eklenen barkod veya ürün *Kayıtlar* sekmesinden çöp kutusu ile geri alınabilir (ekipte herkes için geri alınır).
 
