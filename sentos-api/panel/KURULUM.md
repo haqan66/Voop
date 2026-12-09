@@ -1,23 +1,27 @@
 # Satış Paneli — Hosting kurulumu (Linux + PHP)
 
-Sentos'tan **yalnızca okuyarak** (GET) ürün ve sipariş verisini çeker, kendi SQLite veritabanında saklar ve şifreli bir web panelinde gösterir. Sentos'a hiçbir veri gönderilmez, güncellenmez, silinmez.
+Sentos'tan **yalnızca okuyarak** (GET) ürün ve sipariş verisini çeker, kendi MySQL veritabanında saklar ve şifreli bir web panelinde gösterir. Sentos'a hiçbir veri gönderilmez, güncellenmez, silinmez.
 
 ## Gereksinimler
 
 - PHP **7.4 veya üzeri** (8.x önerilir)
-- PHP eklentileri: `pdo_sqlite`, `curl`, `json`, `mbstring`; ürün küçük resimleri için `gd` (yoksa tam boy resim kullanılır)
+- MySQL 5.7+ veya MariaDB 10.3+ (hostingin veritabanı)
+- PHP eklentileri: `pdo_mysql`, `curl`, `json`, `mbstring`; ürün küçük resimleri için `gd`
 - Apache (`.htaccess` ile koruma). Nginx kullanıyorsanız aşağıdaki **Güvenlik** bölümüne bakın.
 
 ## Kurulum
 
-1. **Dosyaları yükleyin:** Bu `panel` klasörünü hostinge, örneğin `public_html/panel/` olarak yükleyin (FTP veya cPanel Dosya Yöneticisi → ZIP yükle → Çıkart).
-2. **Ayar dosyası:** `config.php` içinde (yoksa `config.sample.php` dosyasını `config.php` adıyla kopyalayın):
+1. **Veritabanını yükleyin:** Hosting panelinde veritabanını açın → **phpMyAdmin** → soldan veritabanını seçin → **İçe Aktar (Import)** → `veridokk_voop.sql` dosyasını seçip **Git/Import**. 10 tablo oluşur (ürünler, stoklar, platformlar, siparişler, sipariş satırları…).
+2. **Dosyaları yükleyin:** `panel` klasörünü hostinge, örneğin `public_html/panel/` olarak yükleyin (Dosya Yöneticisi → ZIP yükle → Çıkart).
+3. **Ayarlar** `panel/config.php` içindedir (paket hazır doldurulmuş gelir):
+   - `db` → veritabanı adı, kullanıcı, şifre, sunucu (`localhost`, port `3306`)
    - `api_url`, `api_key`, `api_secret` → Sentos paneli > Hesabım > API Bilgileri
-   - `panel_password` → panele giriş şifreniz (mutlaka değiştirin)
-   - `storage_dir` → isteğe bağlı; mümkünse web kökünün dışında bir klasör. Boş bırakılırsa `panel/storage` kullanılır (`.htaccess` ile korunur).
-3. **Yazma izni:** `storage` klasörü (ve içindeki `sentos.db`) PHP tarafından yazılabilir olmalı (klasör 755/775, dosya 644/664).
-4. **Hazır veri:** Paketle gelen `storage/sentos.db` ve `storage/images/` mevcut ürün ve siparişleri içerir; panel ilk açılışta doğrudan bunları gösterir. Veritabanı boşsa giriş sonrası **Verileri çek** düğmesi çıkar.
-5. Tarayıcıda `https://alanadiniz.com/panel/` adresini açıp şifreyle girin.
+   - `panel_password` → panele giriş şifresi (isterseniz değiştirin)
+   - `storage_dir` → ürün resimlerinin klasörü (varsayılan `panel/storage`, `.htaccess` ile korunur)
+4. **Yazma izni:** `panel/storage` ve içindeki `images` klasörü PHP tarafından yazılabilir olmalı (755 veya 775).
+5. Tarayıcıda `https://alanadiniz.com/panel/` adresini açıp şifreyle girin. Panel, yüklediğiniz veritabanındaki verileri hemen gösterir.
+
+> Veritabanı boşsa (tablolar yoksa) panel ilk açılışta tabloları kendisi oluşturur ve **Verileri çek** düğmesini gösterir.
 
 ## Veri çekme
 
@@ -37,7 +41,8 @@ Zamanlanmış görev (cron) kullanılmaz; veriler panelin sağ üstündeki **Ver
 
 - Panel şifreyle korunur; 3 hatalı denemeden sonra her deneme yavaşlatılır. Oturum 12 saat hareketsizlikte kapanır.
 - `config.php`, `lib/`, `templates/`, `storage/` ve veritabanı dosyaları `.htaccess` ile dışarıya kapalıdır.
-- **Nginx** kullanıyorsanız `.htaccess` çalışmaz: `storage_dir`'i mutlaka web kökü dışına alın ve sunucu ayarında `lib/`, `templates/`, `config.php` erişimini engelleyin.
+- **Nginx** kullanıyorsanız `.htaccess` çalışmaz: sunucu ayarında `lib/`, `templates/`, `storage/` ve `config.php` erişimini engelleyin (veya `storage_dir`'i web kökü dışına alın).
+- `config.php` veritabanı ve Sentos şifrelerini içerir; kimseyle paylaşmayın, `.htaccess` ile dışarıya kapalıdır.
 - Veritabanında müşteri adı soyadı ve il/ilçe tutulur; telefon, e-posta, TC kimlik ve açık adres **alınmaz**.
 - Mümkünse siteyi HTTPS ile kullanın.
 
@@ -53,4 +58,4 @@ Zamanlanmış görev (cron) kullanılmaz; veriler panelin sağ üstündeki **Ver
 | `lib/PanelData.php` | Panel verisinin hazırlanması |
 | `templates/dashboard.html` | Panel arayüzü |
 
-Veritabanı şeması Python aracıyla (`../sentos_db.py`) aynıdır; `sentos.db` dosyası iki araç arasında taşınabilir.
+Python aracındaki (`../sentos_db.py`) SQLite veritabanı `../sqlite_to_mysql.py` ile MySQL'e aktarılabilir. `config.php` içinde `db` bölümü silinirse panel SQLite dosyasıyla (`storage/sentos.db`) da çalışır.

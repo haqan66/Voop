@@ -50,7 +50,10 @@ function storage_path($rel = '')
 function db()
 {
     static $db = null;
-    if ($db === null) { $db = Database::open(storage_path('sentos.db')); }
+    if ($db === null) {
+        $c = cfg('db');
+        $db = Database::open(is_array($c) && ($c['driver'] ?? '') === 'mysql' ? $c : ['driver' => 'sqlite', 'path' => storage_path('sentos.db')]);
+    }
     return $db;
 }
 

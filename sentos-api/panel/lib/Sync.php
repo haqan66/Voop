@@ -26,6 +26,11 @@ class Sync
         return is_numeric($s) ? (float)$s : null;
     }
 
+    private static function int($v)
+    {
+        return ($v === null || $v === '' || !is_numeric($v)) ? null : (int)$v;
+    }
+
     private function exec($sql, array $args = [])
     {
         $st = $this->db->prepare($sql);
@@ -48,19 +53,19 @@ class Sync
 
         $this->db->beginTransaction();
         foreach ($this->api->get('/warehouses') as $w) {
-            $this->exec('INSERT OR REPLACE INTO warehouses(id, name) VALUES (?, ?)', [$w['id'], $w['name']]);
+            $this->exec('REPLACE INTO warehouses(id, name) VALUES (?, ?)', [$w['id'], $w['name']]);
         }
         $walk = function ($cats, $parent) use (&$walk) {
             foreach ((array)$cats as $c) {
-                $this->exec('INSERT OR REPLACE INTO categories(id, parent_id, name) VALUES (?,?,?)',
-                    [$c['id'], !empty($c['parent_id']) ? $c['parent_id'] : $parent, $c['name']]);
+                $this->exec('REPLACE INTO categories(id, parent_id, name) VALUES (?,?,?)',
+                    [(int)$c['id'], !empty($c['parent_id']) ? (int)$c['parent_id'] : $parent, $c['name']]);
                 if (!empty($c['sub_categories'])) { $walk($c['sub_categories'], $c['id']); }
             }
         };
         $walk($this->api->get('/categories'), null);
         foreach ((array)$this->api->get('/platforms') as $plat => $stores) {
             foreach ((array)$stores as $s) {
-                $this->exec('INSERT OR REPLACE INTO platform_stores(platform, store_id, name) VALUES (?,?,?)',
+                $this->exec('REPLACE INTO platform_stores(platform, store_id, name) VALUES (?,?,?)',
                     [$plat, $s['id'], isset($s['name']) ? $s['name'] : null]);
             }
         }
@@ -87,25 +92,25 @@ class Sync
                 }
             }
             $this->db->beginTransaction();
-            $this->exec('INSERT OR REPLACE INTO products(id, sku, barcode, name, invoice_name, brand, category_id, sale_price,
+            $this->exec('REPLACE INTO products(id, sku, barcode, name, invoice_name, brand, category_id, sale_price,
                     purchase_price, currency, vat_rate, shelf_number, image_url, image_file, total_stock, synced_at)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                 $pid, $p['sku'] ?? null, $p['barcode'] ?? null, trim((string)($p['name'] ?? '')), $p['invoice_name'] ?? null,
-                trim((string)($p['brand'] ?? '')), $p['category_id'] ?? null, self::money($p['sale_price'] ?? null),
+                trim((string)($p['brand'] ?? '')), self::int($p['category_id'] ?? null), self::money($p['sale_price'] ?? null),
                 self::money($p['purchase_price'] ?? null), $p['currency'] ?? null, self::money($p['vat_rate'] ?? null),
                 $p['shelf_number'] ?? null, $imgUrl, $imgFile, array_sum(array_column($stocks, 1)), $started,
             ]);
             $this->exec('DELETE FROM product_stocks WHERE product_id = ?', [$pid]);
-            foreach ($stocks as $s) { $this->exec('INSERT OR REPLACE INTO product_stocks VALUES (?,?,?)', [$pid, $s[0], $s[1]]); }
+            foreach ($stocks as $s) { $this->exec('REPLACE INTO product_stocks VALUES (?,?,?)', [$pid, $s[0], $s[1]]); }
             $this->exec('DELETE FROM product_platform_prices WHERE product_id = ?', [$pid]);
             foreach ((array)($p['prices'] ?? []) as $plat => $v) {
                 if (is_array($v)) {
-                    $this->exec('INSERT OR REPLACE INTO product_platform_prices VALUES (?,?,?,?)',
+                    $this->exec('REPLACE INTO product_platform_prices VALUES (?,?,?,?)',
                         [$pid, $plat, self::money($v['list_price'] ?? null), self::money($v['sale_price'] ?? null)]);
                 }
             }
             $this->exec('DELETE FROM product_platforms WHERE product_id = ?', [$pid]);
-            foreach ($plats as $r) { $this->exec('INSERT OR REPLACE INTO product_platforms VALUES (?,?,?,?)', [$pid, $r[0], $r[1], $r[2]]); }
+            foreach ($plats as $r) { $this->exec('REPLACE INTO product_platforms VALUES (?,?,?,?)', [$pid, $r[0], $r[1], $r[2]]); }
             $this->db->commit();
             if (($i + 1) % 10 === 0) { $this->log('  ' . ($i + 1) . '/' . count($products) . ' ürün'); }
         }
@@ -167,12 +172,12 @@ class Sync
             $addr = !empty($o['shipment_address']) ? $o['shipment_address'] : (!empty($o['invoice_address']) ? $o['invoice_address'] : []);
             $cust = isset($o['customer']['name']) ? trim((string)$o['customer']['name']) : '';
             // Not: telefon, e-posta, TC kimlik ve açık adres bilinçli olarak saklanmaz.
-            $this->exec('INSERT OR REPLACE INTO orders(id, order_id, order_code, package_code, status, source, shop, shop_id,
+            $this->exec('REPLACE INTO orders(id, order_id, order_code, package_code, status, source, shop, shop_id,
                     order_date, total, shipping_total, currency, customer_name, city, district, cargo_provider, cargo_number,
                     has_invoice, invoice_number, payment_method, payment_status, created_at, synced_at)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
-                $o['id'], $o['order_id'] ?? null, $o['order_code'] ?? null, $o['package_code'] ?? null, $o['status'] ?? null,
-                $o['source'] ?? null, $o['shop'] ?? null, $o['shop_id'] ?? null, $o['order_date'] ?? null,
+                $o['id'], $o['order_id'] ?? null, $o['order_code'] ?? null, $o['package_code'] ?? null, self::int($o['status'] ?? null),
+                $o['source'] ?? null, $o['shop'] ?? null, self::int($o['shop_id'] ?? null), $o['order_date'] ?? null,
                 self::money($o['total'] ?? null), self::money($o['shipping_total'] ?? null), $cur, $cust,
                 $addr['city'] ?? null, $addr['district'] ?? null, $o['cargo_provider'] ?? null, $o['cargo_number'] ?? null,
                 $o['has_invoice'] ?? null, $o['invoice_number'] ?? null, $o['payment_method'] ?? null,

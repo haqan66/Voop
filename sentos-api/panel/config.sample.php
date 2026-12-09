@@ -6,12 +6,22 @@ return [
     'api_key'    => 'API ANAHTARINIZ',
     'api_secret' => 'API ŞİFRENİZ',
 
+    // Veritabanı (MySQL / MariaDB). Bu bölüm silinirse SQLite dosyası (storage/sentos.db) kullanılır.
+    'db' => [
+        'driver' => 'mysql',
+        'host'   => 'localhost',
+        'port'   => 3306,
+        'name'   => 'VERITABANI_ADI',
+        'user'   => 'VERITABANI_KULLANICISI',
+        'pass'   => 'VERITABANI_SIFRESI',
+    ],
+
     // Panele giriş şifresi (en az 10 karakter önerilir)
     'panel_password' => 'BURAYA-GUCLU-BIR-SIFRE',
     // İsterseniz düz şifre yerine hash kullanın: php -r "echo password_hash('sifre', PASSWORD_DEFAULT);"
     // 'panel_password_hash' => '$2y$10$...',
 
-    // Veritabanı ve resimlerin klasörü. Mümkünse web kökü (public_html) DIŞINDA bir yol verin:
+    // Ürün resimleri (ve SQLite kullanılırsa veritabanı) klasörü. Mümkünse web kökü (public_html) DIŞINDA bir yol verin:
     // 'storage_dir' => '/home/KULLANICI/sentos-storage',
     // 'storage_dir' => __DIR__ . '/storage',
 
