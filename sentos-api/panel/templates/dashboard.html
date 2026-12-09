@@ -4,81 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satış Paneli</title>
+<link rel="stylesheet" href="assets/hope-ui/css/hope-ui.min.css">
+<link rel="stylesheet" href="assets/hope-ui/css/dark.min.css">
 <style>
 :root {
   color-scheme: light;
-  --bg: #eef0f2; --surface: #ffffff; --surface-2: #f4f5f6; --border: #e1e4e8;
-  --text: #111418; --text-2: #4d5560; --text-3: #7b838d;
-  --bar: #4f6b7a; --bar-text: #ffffff; --bar-btn: #5f7a89; --bar-btn-on: #ffffff;
-  --grid: #e8eaed; --axis: #b9bec5;
-  --s1: #2a78d6; --s2: #eb6834; --s1-soft: rgba(42,120,214,.13); --s2-soft: rgba(235,104,52,.13);
-  --good: #0b8a3e; --warn: #b26b00; --bad: #c62828;
-  --good-bg: rgba(11,138,62,.1); --warn-bg: rgba(178,107,0,.12); --bad-bg: rgba(198,40,40,.1);
-  --accent: #3a8f5c;
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    color-scheme: dark;
-    --bg: #111315; --surface: #1a1c1f; --surface-2: #222529; --border: #30343a;
-    --text: #eef0f2; --text-2: #c0c5cc; --text-3: #8b929b;
-    --bar: #2b3b44; --bar-text: #eef0f2; --bar-btn: #3a4d58; --bar-btn-on: #eef0f2;
-    --grid: #2a2d31; --axis: #50555c;
-    --s1: #3987e5; --s2: #d95926; --s1-soft: rgba(57,135,229,.18); --s2-soft: rgba(217,89,38,.18);
-    --good: #3fbf73; --warn: #e0a030; --bad: #ef6b6b;
-    --good-bg: rgba(63,191,115,.14); --warn-bg: rgba(224,160,48,.14); --bad-bg: rgba(239,107,107,.14);
-    --accent: #4caf7a;
-  }
+  --bg: #f5f6fa; --surface: #ffffff; --surface-2: #f5f6fa; --border: #eef0f6;
+  --text: #232d42; --text-2: #6c7488; --text-3: #8a92a6;
+  --grid: #eef0f6; --axis: #c5cad6;
+  --s1: #3a57e8; --s2: #f16a1b; --s1-soft: rgba(58,87,232,.12); --s2-soft: rgba(241,106,27,.12);
+  --good: #1aa053; --warn: #c27a00; --bad: #c03221;
+  --good-bg: rgba(26,160,83,.1); --warn-bg: rgba(241,106,27,.12); --bad-bg: rgba(192,50,33,.1);
+  --accent: #3a57e8; --accent-soft: rgba(58,87,232,.1);
+  --r: 8px; --sh: 0 10px 30px 0 rgba(17,38,146,.05);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111315; --surface: #1a1c1f; --surface-2: #222529; --border: #30343a;
-  --text: #eef0f2; --text-2: #c0c5cc; --text-3: #8b929b;
-  --bar: #2b3b44; --bar-text: #eef0f2; --bar-btn: #3a4d58; --bar-btn-on: #eef0f2;
-  --grid: #2a2d31; --axis: #50555c;
-  --s1: #3987e5; --s2: #d95926; --s1-soft: rgba(57,135,229,.18); --s2-soft: rgba(217,89,38,.18);
-  --good: #3fbf73; --warn: #e0a030; --bad: #ef6b6b;
-  --good-bg: rgba(63,191,115,.14); --warn-bg: rgba(224,160,48,.14); --bad-bg: rgba(239,107,107,.14);
-  --accent: #4caf7a;
+  --bg: #151824; --surface: #222738; --surface-2: #1b2030; --border: #30384f;
+  --text: #e7e9ef; --text-2: #b4bac8; --text-3: #8a92a6;
+  --grid: #30384f; --axis: #4a5370;
+  --s1: #5b74f0; --s2: #f3843f; --s1-soft: rgba(91,116,240,.18); --s2-soft: rgba(243,132,63,.18);
+  --good: #3fc47a; --warn: #f0a640; --bad: #ef6b6b;
+  --good-bg: rgba(63,196,122,.14); --warn-bg: rgba(240,166,64,.14); --bad-bg: rgba(239,107,107,.14);
+  --accent: #5b74f0; --accent-soft: rgba(91,116,240,.16); --sh: 0 10px 30px 0 rgba(0,0,0,.25);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg) !important; color: var(--text); font-size: 14px; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
-.top { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-.top-in { max-width: 1440px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; min-height: 56px; flex-wrap: wrap; }
-.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-.brand i { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
-nav { display: flex; gap: 4px; flex-wrap: wrap; }
-nav a { text-decoration: none; color: var(--text-2); padding: 8px 12px; border-radius: 8px; font-weight: 550; }
-nav a:hover { background: var(--surface-2); }
-nav a[aria-current="page"] { background: var(--text); color: var(--surface); }
-.top .meta { margin-left: auto; font-size: 12px; color: var(--text-3); text-align: right; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 16px 16px 60px; }
-.btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 13px; }
-.btn:hover { background: var(--surface-2); }
-.btn[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.main-content { min-width: 0; }
+body.dark, body.dark td { color: var(--text); }
+body.dark h1, body.dark h2, body.dark h3, body.dark h4 { color: var(--text); }
+td { white-space: normal; }
+td.num { white-space: nowrap; }
+.pname b, .pname span { white-space: normal; }
+.content-inner { padding-left: 1.5rem; padding-right: 1.5rem; padding-bottom: 2rem !important; }
+@media (max-width: 600px) { .content-inner { padding-left: 1rem; padding-right: 1rem; } }
+.iq-navbar .navbar-inner { gap: 10px; flex-wrap: nowrap; }
+.top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.top-actions form { display: flex; gap: 6px; margin: 0; align-items: center; }
+.top-meta { font-size: 12px; color: var(--text-3); margin-right: 6px; text-align: right; line-height: 1.3; }
+@media (max-width: 900px) { .top-meta { display: none; } }
+@media (max-width: 700px) {
+  .iq-navbar .navbar-inner { flex-wrap: wrap; row-gap: 8px; }
+  .iq-navbar .navbar-brand .logo-title { font-size: 18px; }
+  .top-actions { width: 100%; justify-content: flex-start; }
+  .iq-navbar-header { height: 170px !important; }
+  .iq-navbar-header h1 { font-size: 22px; }
+}
+.iq-navbar-header h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; color: #fff; }
+.iq-navbar-header p { margin: 0; color: rgba(255,255,255,.85); }
+.sidebar .nav-link { cursor: pointer; }
+.logo-s { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.footer { font-size: 12px; color: var(--text-3); }
+.btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; line-height: 1.4; box-shadow: none; }
+.btn:hover, .btn:focus { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 6px rgba(58,87,232,.3); }
 .muted { color: var(--text-3); }
 h2 { font-size: 17px; margin: 0; }
 /* Ana sayfa panelleri */
 .panel { margin-bottom: 18px; }
-.panel-bar { background: var(--bar); color: var(--bar-text); border-radius: 6px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
-.panel-bar h2 { font-weight: 500; font-size: 18px; }
+.panel-bar { background: var(--surface); color: var(--text); border-radius: var(--r); box-shadow: var(--sh); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+.panel-bar h2 { font-weight: 600; font-size: 17px; }
 .pbtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.pbtn { background: var(--bar-btn); color: var(--bar-text); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 6px 12px; font-size: 12px; font-weight: 650; letter-spacing: .02em; cursor: pointer; text-transform: uppercase; }
-.pbtn[aria-pressed="true"] { background: transparent; border-color: var(--bar-btn-on); }
-.pbtn:hover { filter: brightness(1.1); }
+.pbtn { background: transparent; color: var(--text-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.pbtn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 2px 6px rgba(58,87,232,.3); }
+.pbtn:hover { background: var(--accent-soft); color: var(--accent); }
+.pbtn[aria-pressed="true"]:hover { background: var(--accent); color: #fff; }
 .custom { display: none; gap: 6px; align-items: center; }
 .custom.on { display: flex; }
-.custom input { background: var(--surface); color: var(--text); border: 0; border-radius: 4px; padding: 4px 6px; font-size: 12px; }
+.custom input { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; font-size: 12px; }
 .panel-body { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-top: 10px; }
 @media (max-width: 760px) { .panel-body { grid-template-columns: 1fr; } }
-.big { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 160px; }
-.big .ring { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; color: var(--accent); margin-bottom: 8px; }
+.big { background: var(--surface); border-radius: var(--r); box-shadow: var(--sh); padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 160px; }
+.big .ring { width: 60px; height: 60px; border-radius: 12px; border: 0; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); margin-bottom: 8px; }
 .big .ring svg { width: 30px; height: 30px; }
 .big .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .big .l { font-size: 12px; color: var(--text-2); margin-top: 2px; }
 .big .d { font-size: 11px; color: var(--text-3); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; }
-.pc { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 14px 16px; display: flex; align-items: center; gap: 12px; min-height: 62px; }
+.pc { background: var(--surface); border-radius: var(--r); box-shadow: var(--sh); padding: 14px 16px; display: flex; align-items: center; gap: 12px; min-height: 62px; }
 .pc .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .pc .v small { font-size: 11px; font-weight: 500; color: var(--text-2); }
 .pc .sub { font-size: 11px; color: var(--text-3); }
@@ -88,25 +92,25 @@ h2 { font-size: 17px; margin: 0; }
 .pl sub { position: absolute; right: -6px; bottom: -6px; background: var(--surface); color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; font-size: 9px; line-height: 12px; min-width: 13px; padding: 0 2px; font-weight: 600; }
 .pls { display: flex; flex-wrap: wrap; gap: 9px 10px; }
 /* kartlar & tablolar */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.card { background: var(--surface); border: 0; border-radius: var(--r); box-shadow: var(--sh); padding: 20px; margin-bottom: 20px; min-width: 0; display: block; }
 .card-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .grid3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 @media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
-.filters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; background: var(--surface); border: 0; box-shadow: var(--sh); border-radius: var(--r); padding: 12px 14px; margin-bottom: 14px; }
 .filters label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
 .filters input, .filters select { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; max-width: 100%; }
 .filters .grow input { width: 260px; max-width: 100%; }
 .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.kpi { background: var(--surface); border: 0; box-shadow: var(--sh); border-radius: var(--r); padding: 14px 16px; }
 .kpi .l { font-size: 12px; color: var(--text-2); }
 .kpi .v { font-size: clamp(17px, 1.6vw, 21px); font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi .n { font-size: 12px; color: var(--text-3); margin-top: 1px; }
-.tbl-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 10px; }
+.tbl-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 6px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; color: var(--text-2); cursor: pointer; user-select: none; z-index: 1; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; cursor: pointer; user-select: none; z-index: 1; white-space: nowrap; }
 th.num, td.num { text-align: right; white-space: nowrap; }
 th[data-dir="asc"]::after { content: " ▲"; font-size: 9px; }
 th[data-dir="desc"]::after { content: " ▼"; font-size: 9px; }
@@ -141,7 +145,7 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 .minibar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--s1); }
 @media (max-width: 600px) { .cards { grid-template-columns: 1fr 1fr; gap: 10px; } .pc { padding: 10px; gap: 8px; } .pc .v { font-size: 15px; } .big { min-height: 0; } .top .meta { display: none; } .kpis { grid-template-columns: 1fr 1fr; } .kpi .v { white-space: normal; font-size: 16px; } .filters .grow input, .search { width: 100%; } }
 .hp-h { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 0 8px 2px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
 .hb { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin-bottom: 10px; font-size: 13px; }
@@ -157,6 +161,7 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 .fgrid input.num { text-align: right; font-variant-numeric: tabular-nums; }
 .fsec { font-size: 12px; font-weight: 650; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 8px; }
 .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent); color: #fff; filter: brightness(1.08); }
 .btn.danger { color: var(--bad); }
 .btn.sm { padding: 3px 8px; font-size: 12px; }
 .formmsg { font-size: 12px; margin-left: 8px; }
@@ -166,21 +171,52 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><i>S</i>Satış Paneli</div>
-    <nav>
-      <a href="#ana" data-p="ana">Ana Sayfa</a>
-      <a href="#urunler" data-p="urunler">Ürünler</a>
-      <a href="#stok" data-p="stok">Stok Takip</a>
-      <a href="#reklam" data-p="reklam">Reklam Giderleri</a>
-      <a href="#raporlar" data-p="raporlar">Raporlar</a>
-    </nav>
-    <div class="meta"><span id="meta"></span><br><!--__TOPEXTRA__--><button class="btn" id="theme" type="button" style="padding:2px 8px;font-size:11px;margin-top:2px">Koyu / açık tema</button></div>
+<aside class="sidebar sidebar-default sidebar-white sidebar-base navs-rounded-all" id="sidebar">
+  <div class="sidebar-header d-flex align-items-center justify-content-start">
+    <a href="#ana" class="navbar-brand">
+      <div class="logo-main"><div class="logo-normal"><span class="logo-s">S</span></div><div class="logo-mini"><span class="logo-s">S</span></div></div>
+      <h4 class="logo-title">Satış Paneli</h4>
+    </a>
+    <div class="sidebar-toggle" data-toggle="sidebar" data-active="true" title="Menüyü daralt"><i class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.25 12.27 19.25 12.27" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.3 18.3 4.25 12.27 10.3 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
   </div>
-</header>
+  <div class="sidebar-body pt-0">
+    <div class="sidebar-list">
+      <ul class="navbar-nav iq-main-menu" id="sidebar-menu">
+        <li class="nav-item static-item"><a class="nav-link static-item disabled" tabindex="-1"><span class="default-icon">Menü</span><span class="mini-icon">-</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#ana" data-p="ana"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M16.08 2h3.38A2.55 2.55 0 0 1 22 4.56v3.41a2.55 2.55 0 0 1-2.54 2.56h-3.38a2.55 2.55 0 0 1-2.54-2.56V4.56A2.55 2.55 0 0 1 16.08 2Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.54 2h3.38a2.55 2.55 0 0 1 2.54 2.56v3.41a2.55 2.55 0 0 1-2.54 2.56H4.54A2.55 2.55 0 0 1 2 7.97V4.56A2.55 2.55 0 0 1 4.54 2Zm0 11.47h3.38a2.55 2.55 0 0 1 2.54 2.56v3.41A2.55 2.55 0 0 1 7.92 22H4.54A2.55 2.55 0 0 1 2 19.44v-3.41a2.55 2.55 0 0 1 2.54-2.56Zm14.92 0h-3.38a2.55 2.55 0 0 0-2.54 2.56v3.41A2.55 2.55 0 0 0 16.08 22h3.38A2.55 2.55 0 0 0 22 19.44v-3.41a2.55 2.55 0 0 0-2.54-2.56Z" fill="currentColor"/></svg></i><span class="item-name">Ana Sayfa</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#urunler" data-p="urunler"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9" fill="currentColor"/><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v1A1.5 1.5 0 0 1 20.5 8h-17A1.5 1.5 0 0 1 2 6.5v-1ZM9 11.75c0-.41.34-.75.75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z" fill="currentColor"/></svg></i><span class="item-name">Ürünler</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#stok" data-p="stok"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M3 8.5 12 4l9 4.5v9.3a1.2 1.2 0 0 1-.66 1.07L12 23l-8.34-4.13A1.2 1.2 0 0 1 3 17.8V8.5Z" fill="currentColor"/><path d="M12 13 3 8.5 12 4l9 4.5L12 13Zm-.75 1.3v8.2a.75.75 0 0 0 1.5 0v-8.2a.75.75 0 0 0-1.5 0Z" fill="currentColor"/></svg></i><span class="item-name">Stok Takip</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#reklam" data-p="reklam"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M3 9.5A2.5 2.5 0 0 1 5.5 7H9l7-4v18l-7-4H5.5A2.5 2.5 0 0 1 3 14.5v-5Z" fill="currentColor"/><path d="M18.5 9.2a.75.75 0 0 1 1.04-.2 3.6 3.6 0 0 1 0 6 .75.75 0 0 1-.84-1.24 2.1 2.1 0 0 0 0-3.52.75.75 0 0 1-.2-1.04ZM7 17.5h2.4l.9 3.6a1 1 0 0 1-.97 1.24H8.2a1 1 0 0 1-.97-.76L6.3 18.5" fill="currentColor"/></svg></i><span class="item-name">Reklam Giderleri</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="#raporlar" data-p="raporlar"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81v8.37C2 19.83 4.17 22 7.81 22h8.37c3.64 0 5.81-2.17 5.81-5.81V7.81C22 4.17 19.83 2 16.19 2Z" fill="currentColor"/><path d="M7.33 18.13a.75.75 0 0 1-.75-.75v-2.07a.75.75 0 0 1 1.5 0v2.07c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75v-6.41a.75.75 0 0 1 1.5 0v6.41c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75V6.62a.75.75 0 0 1 1.5 0v10.76c0 .42-.33.75-.75.75Z" fill="currentColor"/></svg></i><span class="item-name">Raporlar</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="sidebar-footer"></div>
+</aside>
+<main class="main-content">
+  <div class="position-relative iq-banner">
+    <nav class="nav navbar navbar-expand-lg navbar-light iq-navbar">
+      <div class="container-fluid navbar-inner">
+        <a href="#ana" class="navbar-brand"><span class="logo-s">S</span><h4 class="logo-title">Satış Paneli</h4></a>
+        <div class="sidebar-toggle" data-toggle="sidebar" data-active="true" title="Menü"><i class="icon"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"/></svg></i></div>
+        <div class="top-actions">
+          <span class="top-meta" id="meta"></span>
+          <!--__TOPEXTRA__-->
+          <button class="btn sm" id="theme" type="button" title="Koyu / açık tema">Tema</button>
+        </div>
+      </div>
+    </nav>
+    <div class="iq-navbar-header" style="height: 200px;">
+      <div class="container-fluid iq-container">
+        <div class="row"><div class="col-md-12"><div class="flex-wrap d-flex justify-content-between align-items-center">
+          <div><h1 id="pg-title">Ana Sayfa</h1><p id="pg-sub"></p></div>
+        </div></div></div>
+      </div>
+      <div class="iq-header-img"><img src="assets/hope-ui/images/top-header.jpg" alt="" class="img-fluid w-100 h-100 animated-scaleX"></div>
+    </div>
+  </div>
+  <div class="conatiner-fluid content-inner mt-n5 py-0" id="content">
 
-<main class="wrap">
   <!-- ANA SAYFA -->
   <section class="page" id="p-ana">
     <div class="panel-bar" id="h-period" style="margin-bottom:14px"><h2 id="h-range">Özet</h2><div class="pbtns"></div></div>
@@ -338,6 +374,8 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
       <div class="tbl-wrap" id="a-table"></div>
     </div>
   </section>
+  </div>
+  <footer class="footer"><div class="footer-body"><span>Satış Paneli · Sentos verileri yalnızca okunur</span><span>Tema: Hope UI (MIT)</span></div></footer>
 </main>
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -394,10 +432,10 @@ $("meta").textContent = `Veri: ${fmtD(dMin)} – ${fmtD(dMax)} · Son senkron: $
 
 // tema
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-if (store.get("panel-theme")) document.documentElement.dataset.theme = store.get("panel-theme");
+function applyTheme(t) { document.documentElement.dataset.theme = t; document.body.classList.toggle("dark", t === "dark"); }
+applyTheme(store.get("panel-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("theme").onclick = () => {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; store.set("panel-theme", nx); renderAll();
+  const nx = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(nx); store.set("panel-theme", nx); renderAll();
 };
 
 // ---------- ortak: tablo
@@ -1021,10 +1059,21 @@ resetAdForm();
 // =========================================================
 // sayfa geçişi
 // =========================================================
+const PAGES = {
+  ana: ["Ana Sayfa", "Satışlarınızın özeti"], urunler: ["Ürünler", "Ürün, fiyat, stok ve platform listesi"],
+  stok: ["Stok Takip", "Depo stok ihtiyacı ve çekme listesi"], reklam: ["Reklam Giderleri", "Mağaza bazlı reklam ve kupon giderleri"],
+  raporlar: ["Raporlar", "Ürün, marka ve mağaza bazlı satış raporları"],
+};
+// kenar menü (Hope UI): daralt / mobilde aç-kapa
+document.querySelectorAll('[data-toggle="sidebar"]').forEach(el => el.addEventListener("click", () => { $("sidebar").classList.toggle("sidebar-mini"); setTimeout(renderAll, 320); }));
+if (innerWidth < 1200) $("sidebar").classList.add("sidebar-mini");
+addEventListener("scroll", () => document.querySelector(".iq-navbar").classList.toggle("menu-sticky", document.documentElement.scrollTop > 0));
 function route() {
   const p = (location.hash || "#ana").slice(1); const pg = ["ana", "urunler", "stok", "reklam", "raporlar"].includes(p) ? p : "ana";
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + pg));
-  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.p === pg) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll("#sidebar-menu a[data-p]").forEach(a => { a.classList.toggle("active", a.dataset.p === pg); if (a.dataset.p === pg) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $("pg-title").textContent = PAGES[pg][0]; $("pg-sub").textContent = PAGES[pg][1]; document.title = PAGES[pg][0] + " · Satış Paneli";
+  if (innerWidth < 1200) $("sidebar").classList.add("sidebar-mini");
   renderAll(); scrollTo(0, 0);
 }
 function renderAll() {

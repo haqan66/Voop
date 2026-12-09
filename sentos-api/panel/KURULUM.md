@@ -79,5 +79,6 @@ Bu veriler yalnızca panelin kendi veritabanına (`ad_expenses`, `panel_settings
 | `lib/Sync.php` | Sentos → veritabanı aktarımı |
 | `lib/PanelData.php` | Panel verisinin hazırlanması |
 | `templates/dashboard.html` | Panel arayüzü |
+| `assets/hope-ui/` | Arayüz teması: [Hope UI](https://github.com/iqonicdesignofficial/hope-ui-html-admin-dashboard) (MIT lisansı, `LICENSE` dosyası). Yalnızca CSS ve başlık görseli kullanılır; jQuery/Bootstrap JS yüklenmez. |
 
 Python aracındaki (`../sentos_db.py`) SQLite veritabanı `../sqlite_to_mysql.py` ile MySQL'e aktarılabilir. `config.php` içinde `db` bölümü silinirse panel SQLite dosyasıyla (`storage/sentos.db`) da çalışır.

@@ -23,10 +23,11 @@ $csrf = json_encode(csrf_token());
 ?><!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Veritabanını güncelle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#eef0f2;--surface:#fff;--border:#e1e4e8;--text:#111418;--text-2:#4d5560;--accent:#3a8f5c;--bad:#c62828;--good:#0b8a3e}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--surface:#1a1c1f;--border:#30343a;--text:#eef0f2;--text-2:#c0c5cc;--accent:#4caf7a;--bad:#ef6b6b;--good:#3fbf73}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+:root{color-scheme:light;--bg:#f5f6fa;--surface:#fff;--border:#e1e4e8;--text:#232d42;--text-2:#4d5560;--accent:#3a57e8;--bad:#c62828;--good:#0b8a3e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151824;--surface:#222738;--border:#30343a;--text:#eef0f2;--text-2:#c0c5cc;--accent:#5b74f0;--bad:#ef6b6b;--good:#3fbf73}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
 .box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:100%;max-width:520px}
 h1{font-size:20px;margin:0 0 6px}p{color:var(--text-2);margin:6px 0 14px}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;color:var(--text-2)}.stats b{color:var(--text);font-size:16px;display:block}

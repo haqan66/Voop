@@ -53,11 +53,11 @@ $data = PanelData::build($db, (int)cfg('panel_days'));
 $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
 $json = str_replace('</', '<\/', $json);
 $tpl = file_get_contents(__DIR__ . '/templates/dashboard.html');
-$extra = '<form method="post" style="display:inline;margin:0">'
-    . '<button class="btn" type="button" id="dbup-btn" title="Sentos\'tan yeni siparişleri, stokları ve fiyatları çeker (yalnızca okuma)" style="padding:2px 10px;font-size:11px;margin:2px 4px 0 0;background:var(--accent);color:#fff;border-color:var(--accent)">Veritabanını güncelle</button>'
-    . '<button class="btn" type="button" id="sync-btn" style="padding:2px 8px;font-size:11px;margin:2px 4px 0 0">Gelişmiş</button>'
+$extra = '<form method="post">'
+    . '<button class="btn primary sm" type="button" id="dbup-btn" title="Sentos\'tan yeni siparişleri, stokları ve fiyatları çeker (yalnızca okuma)">Veritabanını güncelle</button>'
+    . '<button class="btn sm" type="button" id="sync-btn">Gelişmiş</button>'
     . '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">'
-    . '<button class="btn" name="logout" value="1" style="padding:2px 8px;font-size:11px;margin:2px 4px 0 0">Çıkış</button></form>'
+    . '<button class="btn sm" name="logout" value="1">Çıkış</button></form>'
     . sync_dialog();
 echo str_replace(['/*__DATA__*/null', '/*__CSRF__*/""', '<!--__TOPEXTRA__-->'], [$json, json_encode(csrf_token()), $extra], $tpl);
 exit;
@@ -126,10 +126,10 @@ HTML;
 function page_head($title)
 {
     echo '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<title>' . h($title) . '</title><style>'
-        . ':root{color-scheme:light;--bg:#eef0f2;--surface:#fff;--border:#e1e4e8;--text:#111418;--text-2:#4d5560;--accent:#3a8f5c;--bad:#c62828}'
-        . '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111315;--surface:#1a1c1f;--border:#30343a;--text:#eef0f2;--text-2:#c0c5cc;--accent:#4caf7a;--bad:#ef6b6b}}'
-        . '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}'
+        . '<title>' . h($title) . '</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><style>'
+        . ':root{color-scheme:light;--bg:#f5f6fa;--surface:#fff;--border:#e1e4e8;--text:#232d42;--text-2:#4d5560;--accent:#3a57e8;--bad:#c62828}'
+        . '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151824;--surface:#222738;--border:#30343a;--text:#eef0f2;--text-2:#c0c5cc;--accent:#5b74f0;--bad:#ef6b6b}}'
+        . '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}'
         . '.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;width:100%;max-width:460px}'
         . 'h1{font-size:20px;margin:0 0 4px}p{color:var(--text-2);margin:6px 0 16px}label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px}'
         . 'input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text)}'
