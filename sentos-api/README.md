@@ -92,3 +92,25 @@ Ortam değişkeni yerine `config.local.json` da kullanılabilir (git'e eklenmez)
 | `v_orders` | sipariş başına tek satır özet (ürünler metin olarak) |
 | `warehouses`, `categories`, `platform_stores` | sözlük tabloları |
 | `v_products` | panel görünümüne benzer tek satırlık özet (stoklar ve platformlar metin olarak) |
+
+## Web paneli (`dashboard.py`)
+
+Veritabanından tek dosyalık bir web paneli üretir (Sentos'a istek atmaz):
+
+```bash
+python3 sentos_db.py products && python3 sentos_db.py orders 2026-12-01 2026-12-09   # verileri tazele
+python3 dashboard.py                                                                  # -> data/panel.html
+```
+
+- **Ana Sayfa:** Sentos panelindeki gibi *Sipariş Sayısı / Adedi* ve *Sipariş Cirosu* (Bugün, Dün, Bu hafta, Bu ay, Bu yıl, Özel seçim; platform kartları), son 30 gün grafiği, stok uyarıları, bu ayın en çok satanları, son siparişler.
+- **Ürünler:** resim, kod, ad, barkod, marka, kategori, satış/alış fiyatı, brüt marj, depo bazlı stok, son 30 gün satış, stok yeterlilik süresi, entegre platformlar (mağaza sayısıyla). Arama + marka / platform / stok durumu filtresi. Ürün adına tıklamak o ürünün raporunu açar.
+- **Raporlar:** tarih, marka, ürün, platform, mağaza filtreleri. Ürün bazında alış fiyatı, ortalama satış fiyatı (siparişlerden), satılan adet, ciro, platform bazında adet + ortalama fiyat, anlık stok, stok yeterlilik, iptal, tahmini brüt kâr. Günlük grafik, marka ve platform/mağaza özetleri, iptaller, CSV dışa aktarma.
+
+Ana sayfa cirosu Sentos paneliyle aynı şekilde sipariş toplamından (iptaller hariç), raporlar ürün satırı tutarlarından hesaplanır. Ozon (USD) TL ciroya katılmaz.
+
+## Sonraki iş: reklam giderleri (plan)
+
+1. **Tablo:** `ad_spend(id, date, platform, shop, brand, product_id NULL, campaign, amount, currency, note)` — gün + platform/mağaza düzeyinde, istenirse marka veya ürüne bağlanabilir.
+2. **Veri girişi:** önce CSV/Excel içe aktarma (`python3 sentos_db.py ads reklam.csv`); platform reklam raporları (Trendyol, Hepsiburada, Amazon) dışa aktarılan dosyalarla yüklenir. Kalıcı bir panelde form ile elle giriş için PHP/SQLite arka uç.
+3. **Panelde:** Raporlar'a *Reklam gideri*, *ROAS* (ciro ÷ reklam), *ACOS* (reklam ÷ ciro), *reklam sonrası kâr* sütunları; ana sayfaya günlük reklam harcaması kartı; ürün/marka/platform bazında dağılım (ürüne bağlanmayan harcama ciro payına göre paylaştırılır).
+4. **İleride:** platform komisyonu ve kargo maliyeti de eklenerek net kâr.

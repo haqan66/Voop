@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satış Paneli</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef0f2; --surface: #ffffff; --surface-2: #f4f5f6; --border: #e1e4e8;
+  --text: #111418; --text-2: #4d5560; --text-3: #7b838d;
+  --bar: #4f6b7a; --bar-text: #ffffff; --bar-btn: #5f7a89; --bar-btn-on: #ffffff;
+  --grid: #e8eaed; --axis: #b9bec5;
+  --s1: #2a78d6; --s2: #eb6834; --s1-soft: rgba(42,120,214,.13); --s2-soft: rgba(235,104,52,.13);
+  --good: #0b8a3e; --warn: #b26b00; --bad: #c62828;
+  --good-bg: rgba(11,138,62,.1); --warn-bg: rgba(178,107,0,.12); --bad-bg: rgba(198,40,40,.1);
+  --accent: #3a8f5c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #111315; --surface: #1a1c1f; --surface-2: #222529; --border: #30343a;
+    --text: #eef0f2; --text-2: #c0c5cc; --text-3: #8b929b;
+    --bar: #2b3b44; --bar-text: #eef0f2; --bar-btn: #3a4d58; --bar-btn-on: #eef0f2;
+    --grid: #2a2d31; --axis: #50555c;
+    --s1: #3987e5; --s2: #d95926; --s1-soft: rgba(57,135,229,.18); --s2-soft: rgba(217,89,38,.18);
+    --good: #3fbf73; --warn: #e0a030; --bad: #ef6b6b;
+    --good-bg: rgba(63,191,115,.14); --warn-bg: rgba(224,160,48,.14); --bad-bg: rgba(239,107,107,.14);
+    --accent: #4caf7a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111315; --surface: #1a1c1f; --surface-2: #222529; --border: #30343a;
+  --text: #eef0f2; --text-2: #c0c5cc; --text-3: #8b929b;
+  --bar: #2b3b44; --bar-text: #eef0f2; --bar-btn: #3a4d58; --bar-btn-on: #eef0f2;
+  --grid: #2a2d31; --axis: #50555c;
+  --s1: #3987e5; --s2: #d95926; --s1-soft: rgba(57,135,229,.18); --s2-soft: rgba(217,89,38,.18);
+  --good: #3fbf73; --warn: #e0a030; --bad: #ef6b6b;
+  --good-bg: rgba(63,191,115,.14); --warn-bg: rgba(224,160,48,.14); --bad-bg: rgba(239,107,107,.14);
+  --accent: #4caf7a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+.top { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.top-in { max-width: 1440px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; min-height: 56px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
+nav { display: flex; gap: 4px; }
+nav a { text-decoration: none; color: var(--text-2); padding: 8px 12px; border-radius: 8px; font-weight: 550; }
+nav a:hover { background: var(--surface-2); }
+nav a[aria-current="page"] { background: var(--text); color: var(--surface); }
+.top .meta { margin-left: auto; font-size: 12px; color: var(--text-3); text-align: right; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px 16px 60px; }
+.btn { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-size: 13px; }
+.btn:hover { background: var(--surface-2); }
+.btn[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.muted { color: var(--text-3); }
+h2 { font-size: 17px; margin: 0; }
+/* Ana sayfa panelleri */
+.panel { margin-bottom: 18px; }
+.panel-bar { background: var(--bar); color: var(--bar-text); border-radius: 6px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+.panel-bar h2 { font-weight: 500; font-size: 18px; }
+.pbtns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pbtn { background: var(--bar-btn); color: var(--bar-text); border: 1px solid rgba(255,255,255,.18); border-radius: 4px; padding: 6px 12px; font-size: 12px; font-weight: 650; letter-spacing: .02em; cursor: pointer; text-transform: uppercase; }
+.pbtn[aria-pressed="true"] { background: transparent; border-color: var(--bar-btn-on); }
+.pbtn:hover { filter: brightness(1.1); }
+.custom { display: none; gap: 6px; align-items: center; }
+.custom.on { display: flex; }
+.custom input { background: var(--surface); color: var(--text); border: 0; border-radius: 4px; padding: 4px 6px; font-size: 12px; }
+.panel-body { display: grid; grid-template-columns: 260px 1fr; gap: 16px; margin-top: 10px; }
+@media (max-width: 760px) { .panel-body { grid-template-columns: 1fr; } }
+.big { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 160px; }
+.big .ring { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; color: var(--accent); margin-bottom: 8px; }
+.big .ring svg { width: 30px; height: 30px; }
+.big .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.big .l { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.big .d { font-size: 11px; color: var(--text-3); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; align-content: start; }
+.pc { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 14px 16px; display: flex; align-items: center; gap: 12px; min-height: 62px; }
+.pc .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pc .v small { font-size: 11px; font-weight: 500; color: var(--text-2); }
+.pc .sub { font-size: 11px; color: var(--text-3); }
+.pc.zero { opacity: .6; }
+/* platform rozetleri */
+.pl { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 5px; border-radius: 5px; font-size: 11px; font-weight: 750; color: #fff; letter-spacing: -.01em; flex: none; position: relative; }
+.pl sub { position: absolute; right: -6px; bottom: -6px; background: var(--surface); color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; font-size: 9px; line-height: 12px; min-width: 13px; padding: 0 2px; font-weight: 600; }
+.pls { display: flex; flex-wrap: wrap; gap: 9px 10px; }
+/* kartlar & tablolar */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.card-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+@media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.filters label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
+.filters input, .filters select { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; max-width: 100%; }
+.filters .grow input { width: 260px; max-width: 100%; }
+.seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi .l { font-size: 12px; color: var(--text-2); }
+.kpi .v { font-size: clamp(17px, 1.6vw, 21px); font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi .n { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+.tbl-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-size: 12px; color: var(--text-2); cursor: pointer; user-select: none; z-index: 1; white-space: nowrap; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+th[data-dir="asc"]::after { content: " ▲"; font-size: 9px; }
+th[data-dir="desc"]::after { content: " ▼"; font-size: 9px; }
+tbody tr:hover td { background: var(--surface-2); }
+tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bottom: 0; white-space: nowrap; }
+.pimg { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--surface-2); display: block; }
+.pname { min-width: 240px; max-width: 420px; }
+.pname b { font-weight: 550; display: block; }
+.chip { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--surface-2); color: var(--text-2); margin: 3px 4px 0 0; border: 1px solid var(--border); }
+.chip.dark { background: #6b7480; color: #fff; border-color: transparent; }
+.stk { font-size: 12px; white-space: nowrap; line-height: 1.6; }
+.stk b { font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.tag.good { background: var(--good-bg); color: var(--good); }
+.tag.warn { background: var(--warn-bg); color: var(--warn); }
+.tag.bad { background: var(--bad-bg); color: var(--bad); }
+.pbreak { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+.pbreak div { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.pbreak .pl { min-width: 22px; height: 18px; font-size: 10px; }
+.search { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; width: 260px; max-width: 100%; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tip { position: fixed; pointer-events: none; z-index: 30; background: var(--text); color: var(--surface); border-radius: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.45; opacity: 0; transition: opacity .08s; max-width: 300px; font-variant-numeric: tabular-nums; }
+.empty { padding: 30px; text-align: center; color: var(--text-3); }
+.link { color: var(--s1); cursor: pointer; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.note { font-size: 12px; color: var(--text-3); line-height: 1.6; }
+.page { display: none; }
+.page.on { display: block; }
+.minibar { height: 6px; border-radius: 3px; background: var(--s1-soft); position: relative; margin-top: 4px; min-width: 60px; }
+.minibar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--s1); }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr 1fr; gap: 10px; } .pc { padding: 10px; gap: 8px; } .pc .v { font-size: 15px; } .big { min-height: 0; } .top .meta { display: none; } .kpis { grid-template-columns: 1fr 1fr; } .kpi .v { white-space: normal; font-size: 16px; } .filters .grow input, .search { width: 100%; } }
+@media print { .top, .filters, .pbtns, .btn { display: none !important; } .tbl-wrap { max-height: none; overflow: visible; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><i>S</i>Satış Paneli</div>
+    <nav>
+      <a href="#ana" data-p="ana">Ana Sayfa</a>
+      <a href="#urunler" data-p="urunler">Ürünler</a>
+      <a href="#raporlar" data-p="raporlar">Raporlar</a>
+    </nav>
+    <div class="meta"><span id="meta"></span><br><button class="btn" id="theme" type="button" style="padding:2px 8px;font-size:11px;margin-top:2px">Koyu / açık tema</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ANA SAYFA -->
+  <section class="page" id="p-ana">
+    <div class="panel" id="panel-count">
+      <div class="panel-bar"><h2>Sipariş Sayısı / Adedi</h2><div class="pbtns"></div></div>
+      <div class="panel-body"><div class="big"></div><div class="cards"></div></div>
+    </div>
+    <div class="panel" id="panel-ciro">
+      <div class="panel-bar"><h2>Sipariş Cirosu</h2><div class="pbtns"></div></div>
+      <div class="panel-body"><div class="big"></div><div class="cards"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <div class="card-h"><h2>Son 30 gün</h2><span class="seg" id="h-metric"><button class="btn" data-v="ciro" aria-pressed="true">Ciro</button><button class="btn" data-v="sip">Sipariş</button></span></div>
+        <div class="chart" id="h-trend"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Stok uyarıları</h2><span class="muted" style="font-size:12px">Son 30 gün satış hızına göre</span></div>
+        <div class="tbl-wrap" id="h-stock" style="max-height:330px"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Bu ayın en çok satanları</h2><a class="link" href="#raporlar" id="h-more">Tüm rapor →</a></div>
+        <div class="tbl-wrap" id="h-top" style="max-height:420px"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Son siparişler</h2></div>
+        <div class="tbl-wrap" id="h-last" style="max-height:420px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÜRÜNLER -->
+  <section class="page" id="p-urunler">
+    <div class="filters">
+      <label class="grow">Ara <input type="search" id="u-q" placeholder="Ürün adı, kod veya barkod"></label>
+      <label>Marka <select id="u-brand"><option value="">Tüm markalar</option></select></label>
+      <label>Platform <select id="u-plat"><option value="">Tüm platformlar</option></select></label>
+      <label>Stok durumu <select id="u-stock">
+        <option value="">Tümü</option><option value="in">Stokta var</option><option value="out">Stokta yok (0 veya eksi)</option>
+        <option value="low">Kritik (≤ 14 günlük)</option></select></label>
+      <span class="muted" id="u-count" style="margin-left:auto;font-size:12px"></span>
+    </div>
+    <div class="kpis" id="u-kpis"></div>
+    <div class="card" style="padding:0;border:0;background:none">
+      <div class="tbl-wrap" id="u-table" style="max-height:none;background:var(--surface)"></div>
+    </div>
+  </section>
+
+  <!-- RAPORLAR -->
+  <section class="page" id="p-raporlar">
+    <div class="filters">
+      <label>Başlangıç <input type="date" id="r-start"></label>
+      <label>Bitiş <input type="date" id="r-end"></label>
+      <div class="seg" id="r-quick">
+        <button class="btn" data-q="today">Bugün</button><button class="btn" data-q="yesterday">Dün</button>
+        <button class="btn" data-q="week">Bu hafta</button><button class="btn" data-q="month">Bu ay</button>
+        <button class="btn" data-q="lastmonth">Geçen ay</button><button class="btn" data-q="all">Tüm veri</button>
+      </div>
+      <label>Marka <select id="r-brand"><option value="">Tüm markalar</option></select></label>
+      <label class="grow">Ürün <input id="r-prod" list="r-prod-list" placeholder="Tüm ürünler — yazıp seçin"><datalist id="r-prod-list"></datalist></label>
+      <label>Platform <select id="r-plat"><option value="">Tüm platformlar</option></select></label>
+      <label>Mağaza <select id="r-shop"><option value="">Tüm mağazalar</option></select></label>
+      <button class="btn" id="r-reset" type="button">Filtreleri temizle</button>
+    </div>
+    <div class="kpis" id="r-kpis"></div>
+    <div class="card">
+      <div class="card-h">
+        <h2>Ürün raporu</h2>
+        <div class="seg"><input class="search" id="r-q" type="search" placeholder="Tabloda ara…"><button class="btn" id="r-csv" type="button">CSV indir</button></div>
+      </div>
+      <div class="tbl-wrap" id="r-table"></div>
+      <p class="note" style="margin:10px 2px 0">Ort. satış = satılan satırların tutarı ÷ adet (indirim sonrası, KDV dahil). Brüt kâr (tahmini) = KDV hariç satış − alış fiyatı × adet; alış fiyatı KDV hariç varsayılır, komisyon, kargo ve reklam gideri düşülmez. Stok yeter = anlık stok ÷ seçili dönemdeki günlük ortalama satış.</p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Günlük satış</h2><span class="seg" id="r-metric"><button class="btn" data-v="ciro" aria-pressed="true">Ciro</button><button class="btn" data-v="adet">Adet</button></span></div>
+      <div class="chart" id="r-trend"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-h"><h2>Marka bazlı</h2></div><div class="tbl-wrap" id="r-brandt"></div></div>
+      <div class="card"><div class="card-h"><h2>Platform / mağaza bazlı</h2></div><div class="tbl-wrap" id="r-platt"></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>İptaller</h2><span class="muted" style="font-size:12px">Satışlardan ayrı</span></div><div class="tbl-wrap" id="r-cancel"></div></div>
+  </section>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const TL = v => nf2.format(v || 0) + " ₺", USD = v => nf2.format(v || 0) + " $", N = v => nf0.format(v || 0);
+const short = v => v >= 1e6 ? nf2.format(v / 1e6).replace(/,00$/, "") + " M" : v >= 1e3 ? nf0.format(v / 1e3) + " B" : nf0.format(v);
+const pct = v => isFinite(v) ? "%" + nf2.format(v * 100).replace(/,(\d)0$/, ",$1") : "–";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const DURUM = { 1: "Onay Bekliyor", 2: "Onaylandı", 3: "Tedarik Sürecinde", 4: "Hazırlanıyor", 5: "Kargoya Verildi", 6: "İptal Edildi", 99: "Teslim Edildi" };
+const PLAT = {
+  trendyol: { l: "Trendyol", s: "TY", c: "#f27a1a" }, hepsiburada: { l: "Hepsiburada", s: "hb", c: "#ff6000" },
+  amazon: { l: "Amazon", s: "a", c: "#232f3e" }, idefix: { l: "İdefix", s: "i", c: "#2253c7" },
+  ozon: { l: "Ozon", s: "O", c: "#005bff" }, ikas: { l: "IKAS", s: "ik", c: "#5f8f0a" },
+  n11: { l: "N11", s: "N", c: "#d81e2b" }, b2c: { l: "Web / B2C", s: "W", c: "#6b7480" },
+};
+const pm = k => PLAT[k] || { l: k.charAt(0).toUpperCase() + k.slice(1), s: k.slice(0, 2).toUpperCase(), c: "#6b7480" };
+const badge = (k, n, title) => `<span class="pl" style="background:${pm(k).c}" title="${esc(title || pm(k).l)}">${esc(pm(k).s)}${n ? `<sub>${n}</sub>` : ""}</span>`;
+
+// ---------- veri hazırlığı
+const P = D.products, O = D.orders, L = D.lines, SH = D.shops, W = D.warehouses;
+const oDay = O.map(o => o[0].slice(0, 10));
+const oPlat = O.map(o => SH[o[1]][0]);
+const oLines = O.map(() => []); L.forEach((l, i) => oLines[l[0]].push(i));
+const platOrder = Object.keys(PLAT);
+const platforms = [...new Set([...SH.map(s => s[0]), ...P.flatMap(p => Object.keys(p.platforms))])]
+  .sort((a, b) => (platOrder.indexOf(a) + 1 || 99) - (platOrder.indexOf(b) + 1 || 99) || a.localeCompare(b));
+const brands = [...new Set(P.map(p => p.brand))].sort((a, b) => a.localeCompare(b, "tr"));
+const stockOf = p => p.stock ? p.stock.reduce((a, b) => a + b, 0) : null;
+const dMin = oDay[0] || "", dMax = oDay[oDay.length - 1] || "";
+
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fmtD = s => s ? s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4) : "";
+const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+const TODAY = iso(new Date());
+function period(q) {
+  const t = new Date(TODAY + "T00:00:00");
+  if (q === "today") return [TODAY, TODAY];
+  if (q === "yesterday") { const y = addDays(TODAY, -1); return [y, y]; }
+  if (q === "week") return [addDays(TODAY, -((t.getDay() + 6) % 7)), TODAY];
+  if (q === "month") return [TODAY.slice(0, 8) + "01", TODAY];
+  if (q === "lastmonth") { const s = new Date(t.getFullYear(), t.getMonth() - 1, 1), e = new Date(t.getFullYear(), t.getMonth(), 0); return [iso(s), iso(e)]; }
+  if (q === "year") return [TODAY.slice(0, 4) + "-01-01", TODAY];
+  if (q === "30") return [addDays(TODAY, -29), TODAY];
+  return [dMin, dMax > TODAY ? dMax : TODAY];
+}
+const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5) + 1;
+
+$("meta").textContent = `Veri: ${fmtD(dMin)} – ${fmtD(dMax)} · Son senkron: ${(D.lastSync || "").replace("T", " ").slice(0, 16)}`;
+
+// tema
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+if (store.get("panel-theme")) document.documentElement.dataset.theme = store.get("panel-theme");
+$("theme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const nx = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = nx; store.set("panel-theme", nx); renderAll();
+};
+
+// ---------- ortak: tablo
+const sortState = {};
+function table(el, cols, rows, opt = {}) {
+  const host = $(el);
+  const ss = sortState[el] || (sortState[el] = { i: opt.sort ?? cols.findIndex(c => c.num), dir: opt.dir || "desc" });
+  if (!rows.length) { host.innerHTML = `<div class="empty">${opt.empty || "Bu filtrelerde veri yok."}</div>`; return rows; }
+  const c = cols[ss.i];
+  if (c && c.v) rows = rows.slice().sort((a, b) => {
+    let x = c.v(a), y = c.v(b);
+    if (x == null) x = -Infinity; if (y == null) y = -Infinity;
+    const r = typeof x === "string" ? x.localeCompare(y, "tr") : x - y; return ss.dir === "asc" ? r : -r;
+  });
+  let h = "<table><thead><tr>" + cols.map((c, i) => `<th class="${c.num ? "num" : ""}" data-i="${i}" ${i === ss.i ? `data-dir="${ss.dir}"` : ""} ${c.v ? "" : 'style="cursor:default"'}>${c.h}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of rows.slice(0, opt.limit || 3000)) h += "<tr>" + cols.map(c => `<td class="${c.num ? "num" : ""} ${c.cls || ""}">${c.f ? c.f(r) : esc(c.v(r))}</td>`).join("") + "</tr>";
+  h += "</tbody>";
+  if (opt.total) h += "<tfoot><tr>" + cols.map((c, i) => `<td class="${c.num ? "num" : ""}">${i === 0 ? "Toplam" : c.sum ? c.sum(rows) : ""}</td>`).join("") + "</tr></tfoot>";
+  host.innerHTML = h + "</table>";
+  host.querySelectorAll("th").forEach(th => th.onclick = () => {
+    const i = +th.dataset.i; if (!cols[i].v) return;
+    if (ss.i === i) ss.dir = ss.dir === "desc" ? "asc" : "desc"; else { ss.i = i; ss.dir = cols[i].num ? "desc" : "asc"; }
+    opt.rerender ? opt.rerender() : renderAll();
+  });
+  return rows;
+}
+const img = p => p.img ? `<img class="pimg" loading="lazy" src="${esc(p.img)}" alt="">` : `<div class="pimg"></div>`;
+
+// ---------- ortak: çubuk grafik
+const tip = $("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY - h - 10; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y < 8) y = e.clientY + 16; tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hideTip = () => tip.style.opacity = 0;
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function barChart(el, pts, color, tipf) {
+  const host = $(el); if (!host.offsetParent) return;
+  const W0 = host.clientWidth || 800, H = W0 < 600 ? 210 : 260, m = { t: 12, r: 6, b: 24, l: 48 };
+  if (!pts.length || pts.every(p => !p.v)) { host.innerHTML = '<div class="empty">Bu aralıkta veri yok.</div>'; return; }
+  const iw = W0 - m.l - m.r, ih = H - m.t - m.b, maxV = Math.max(...pts.map(p => p.v), 1);
+  const step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
+  const bw = iw / pts.length, gap = Math.min(2, bw * .25), barW = Math.max(1, bw - gap), y = v => m.t + ih - v / top * ih;
+  let s = `<svg viewBox="0 0 ${W0} ${H}" height="${H}" role="img">`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  const every = Math.ceil(pts.length / Math.max(2, Math.floor(iw / 46)));
+  pts.forEach((p, i) => {
+    const x = m.l + i * bw + gap / 2, yy = y(p.v), h = m.t + ih - yy, r = Math.min(4, barW / 2, h);
+    if (h > 0) s += `<path class="bar" data-i="${i}" d="M${x},${m.t + ih} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + barW - r} Q${x + barW},${yy} ${x + barW},${yy + r} V${m.t + ih} Z" fill="${color}"/>`;
+    if (i % every === 0) s += `<text x="${x + barW / 2}" y="${H - 7}" text-anchor="middle">${esc(p.label)}</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="var(--axis)"/>`;
+  pts.forEach((p, i) => s += `<rect class="hit" data-i="${i}" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`);
+  host.innerHTML = s + "</svg>";
+  const bars = host.querySelectorAll(".bar");
+  host.querySelectorAll(".hit").forEach(r => {
+    r.onmousemove = e => { const i = +r.dataset.i; bars.forEach(b => b.style.opacity = +b.dataset.i === i ? 1 : .45); showTip(e, tipf(pts[i])); };
+    r.onmouseleave = () => { bars.forEach(b => b.style.opacity = 1); hideTip(); };
+  });
+}
+
+// ---------- satış hızı (son 30 gün, her ürün için)
+const vel = new Map(); {
+  const [s, e] = period("30");
+  for (let i = 0; i < L.length; i++) { const l = L[i]; if (l[4]) continue; const d = oDay[l[0]]; if (d < s || d > e) continue; vel.set(l[1], (vel.get(l[1]) || 0) + l[2]); }
+}
+const daysCover = (p, pi) => { const st = stockOf(p); const v = (vel.get(pi) || 0) / 30; if (st == null) return null; if (st <= 0) return 0; return v ? st / v : Infinity; };
+function coverTag(d) {
+  if (d == null) return "–";
+  if (d === 0) return `<span class="tag bad">Tükendi</span>`;
+  if (d === Infinity) return `<span class="tag" style="color:var(--text-3)">Satış yok</span>`;
+  const t = d <= 14 ? "bad" : d <= 30 ? "warn" : "good";
+  return `<span class="tag ${t}">${d > 999 ? "999+" : N(d)} gün</span>`;
+}
+
+// =========================================================
+// ANA SAYFA
+// =========================================================
+const PB = [["today", "Bugün"], ["yesterday", "Dün"], ["week", "Bu hafta"], ["month", "Bu ay"], ["year", "Bu yıl"], ["custom", "Özel seçim"]];
+const homeState = { "panel-count": "today", "panel-ciro": "today" };
+const ICON_CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21.5 7H6"/></svg>';
+const ICON_WALLET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="15" rx="2"/><path d="M16 12.5h5.5v4H16a2 2 0 0 1 0-4z"/><path d="M2.5 9h19"/></svg>';
+for (const id of Object.keys(homeState)) {
+  const host = $(id).querySelector(".pbtns");
+  host.innerHTML = PB.map(([k, l]) => `<button class="pbtn" data-k="${k}">${l}</button>`).join("") +
+    `<span class="custom"><input type="date" class="cs" value="${TODAY.slice(0, 8)}01"><input type="date" class="ce" value="${TODAY}"></span>`;
+  host.querySelectorAll(".pbtn").forEach(b => b.onclick = () => { homeState[id] = b.dataset.k; renderHome(); });
+  host.querySelectorAll("input").forEach(i => i.onchange = renderHome);
+}
+function homeRange(id) {
+  const k = homeState[id], host = $(id).querySelector(".pbtns");
+  host.querySelectorAll(".pbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  host.querySelector(".custom").classList.toggle("on", k === "custom");
+  if (k === "custom") { let s = host.querySelector(".cs").value || dMin, e = host.querySelector(".ce").value || TODAY; if (s > e) [s, e] = [e, s]; return [s, e]; }
+  return period(k);
+}
+function homeAgg(s, e) {
+  const a = { n: 0, q: 0, tl: 0, usd: 0, cn: 0, by: {} };
+  platforms.forEach(p => a.by[p] = { n: 0, q: 0, tl: 0, usd: 0 });
+  O.forEach((o, i) => {
+    const d = oDay[i]; if (d < s || d > e) return;
+    if (o[2] === 6) { a.cn++; return; }
+    const b = a.by[oPlat[i]] || (a.by[oPlat[i]] = { n: 0, q: 0, tl: 0, usd: 0 });
+    const q = oLines[i].reduce((x, li) => x + (L[li][4] ? 0 : L[li][2]), 0);
+    const tl = ["TL", "TRY"].includes((o[5] || "TL").toUpperCase());
+    a.n++; b.n++; a.q += q; b.q += q;
+    if (tl) { a.tl += o[3]; b.tl += o[3]; } else { a.usd += o[3]; b.usd += o[3]; }
+  });
+  return a;
+}
+function renderHome() {
+  // sipariş sayısı
+  let [s, e] = homeRange("panel-count"), a = homeAgg(s, e), el = $("panel-count");
+  const rng = s === e ? fmtD(s) + " - " + fmtD(e) : fmtD(s) + " - " + fmtD(e);
+  el.querySelector(".big").innerHTML = `<div class="ring">${ICON_CART}</div><div class="v">${N(a.n)}</div><div class="l">Toplam Sipariş Sayısı</div><div class="d">${rng}</div>${a.cn ? `<div class="d" style="margin-top:4px">+ ${N(a.cn)} iptal</div>` : ""}`;
+  el.querySelector(".cards").innerHTML = platforms.map(p => { const b = a.by[p] || { n: 0, q: 0 };
+    return `<div class="pc ${b.n ? "" : "zero"}">${badge(p, 0)}<div><div class="v">${N(b.n)} <small>Sipariş</small></div><div class="sub">${pm(p).l} · ${N(b.q)} adet</div></div></div>`; }).join("");
+  // ciro
+  [s, e] = homeRange("panel-ciro"); a = homeAgg(s, e); el = $("panel-ciro");
+  el.querySelector(".big").innerHTML = `<div class="ring">${ICON_WALLET}</div><div class="v">${TL(a.tl)}</div><div class="l">Toplam Sipariş Cirosu</div><div class="d">${fmtD(s)} - ${fmtD(e)}</div>${a.usd ? `<div class="d" style="margin-top:4px">+ ${USD(a.usd)} (Ozon)</div>` : ""}`;
+  el.querySelector(".cards").innerHTML = platforms.map(p => { const b = a.by[p] || { tl: 0, usd: 0, n: 0 };
+    return `<div class="pc ${b.n ? "" : "zero"}">${badge(p, 0)}<div><div class="v">${b.usd && !b.tl ? USD(b.usd) : TL(b.tl)}</div><div class="sub">${pm(p).l}${b.n ? " · ort. " + (b.usd && !b.tl ? USD(b.usd / b.n) : TL(b.tl / b.n)) : ""}</div></div></div>`; }).join("");
+
+  // son 30 gün grafiği
+  const [ts, te] = period("30"), days = []; for (let d = ts; d <= te; d = addDays(d, 1)) days.push(d);
+  const byDay = {}; O.forEach((o, i) => { const d = oDay[i]; if (d < ts || d > te || o[2] === 6) return; const x = byDay[d] ||= { n: 0, tl: 0 }; x.n++; if (["TL", "TRY"].includes(o[5])) x.tl += o[3]; });
+  const hm = homeMetric;
+  barChart("h-trend", days.map(d => ({ d, label: d.slice(8, 10) + "." + d.slice(5, 7), v: hm === "ciro" ? (byDay[d]?.tl || 0) : (byDay[d]?.n || 0) })), "var(--s1)",
+    p => `<b>${fmtD(p.d)}</b><br>Ciro: ${TL(byDay[p.d]?.tl)}<br>Sipariş: ${N(byDay[p.d]?.n)}`);
+
+  // stok uyarıları
+  const warn = P.map((p, i) => ({ p, i, d: daysCover(p, i) })).filter(x => x.p.id != null && x.d != null && x.d !== Infinity && x.d <= 30);
+  table("h-stock", [
+    { h: "", f: r => img(r.p) },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="muted" style="font-size:12px">${esc(r.p.sku)}</span>` },
+    { h: "Stok", num: 1, v: r => stockOf(r.p), f: r => N(stockOf(r.p)) },
+    { h: "Yeter", num: 1, v: r => r.d, f: r => coverTag(r.d) },
+  ], warn, { sort: 3, dir: "asc", empty: "Kritik stok yok." });
+
+  // bu ayın en çok satanları
+  const [ms, me] = period("month"), agg = new Map();
+  for (const l of L) { if (l[4] || !l[5]) continue; const d = oDay[l[0]]; if (d < ms || d > me) continue; const x = agg.get(l[1]) || { q: 0, a: 0 }; x.q += l[2]; x.a += l[3]; agg.set(l[1], x); }
+  const top = [...agg].map(([pi, x]) => ({ p: P[pi], ...x })).sort((a, b) => b.a - a.a).slice(0, 10);
+  const maxA = Math.max(...top.map(t => t.a), 1);
+  table("h-top", [
+    { h: "", f: r => img(r.p) },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><div class="minibar"><span style="width:${(r.a / maxA * 100).toFixed(1)}%"></span></div>` },
+    { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q) },
+    { h: "Ciro", num: 1, v: r => r.a, f: r => TL(r.a) },
+  ], top, { sort: 3, empty: "Bu ay satış yok." });
+
+  // son siparişler
+  const last = O.map((o, i) => ({ o, i })).slice(-40).reverse();
+  table("h-last", [
+    { h: "Tarih", v: r => r.o[0], f: r => fmtD(r.o[0].slice(0, 10)) + " " + r.o[0].slice(11, 16) },
+    { h: "Platform", v: r => oPlat[r.i], f: r => `<span style="display:inline-flex;gap:6px;align-items:center">${badge(oPlat[r.i], 0, SH[r.o[1]][1])}<span class="muted" style="font-size:12px">${esc(SH[r.o[1]][1])}</span></span>` },
+    { h: "Müşteri", v: r => r.o[6], f: r => esc(r.o[6] || "–") },
+    { h: "Ürün", v: r => oLines[r.i].length, f: r => `<span class="muted" style="font-size:12px">${oLines[r.i].map(li => N(L[li][2]) + " × " + esc(P[L[li][1]].sku || P[L[li][1]].name.slice(0, 18))).join(", ")}</span>` },
+    { h: "Durum", v: r => r.o[2], f: r => `<span class="tag ${r.o[2] === 6 ? "bad" : r.o[2] === 99 ? "good" : "warn"}">${DURUM[r.o[2]] || r.o[2]}</span>` },
+    { h: "Tutar", num: 1, v: r => r.o[3], f: r => ["TL", "TRY"].includes(r.o[5]) ? TL(r.o[3]) : USD(r.o[3]) },
+  ], last, { sort: 0 });
+}
+let homeMetric = "ciro";
+$("h-metric").querySelectorAll("button").forEach(b => b.onclick = () => { homeMetric = b.dataset.v; $("h-metric").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderHome(); });
+
+// =========================================================
+// ÜRÜNLER
+// =========================================================
+brands.forEach(b => { $("u-brand").add(new Option(b, b)); $("r-brand").add(new Option(b, b)); });
+platforms.forEach(p => { $("u-plat").add(new Option(pm(p).l, p)); $("r-plat").add(new Option(pm(p).l, p)); });
+["u-q", "u-brand", "u-plat", "u-stock"].forEach(id => $(id).addEventListener(id === "u-q" ? "input" : "change", renderProducts));
+const norm = s => (s || "").toLocaleLowerCase("tr");
+function renderProducts() {
+  const q = norm($("u-q").value.trim()), fb = $("u-brand").value, fp = $("u-plat").value, fs = $("u-stock").value;
+  const rows = P.map((p, i) => ({ p, i, st: stockOf(p), d: daysCover(p, i), v30: vel.get(i) || 0 })).filter(r => r.p.id != null)
+    .filter(r => !q || norm(r.p.name + " " + r.p.sku + " " + r.p.barcode).includes(q))
+    .filter(r => !fb || r.p.brand === fb)
+    .filter(r => !fp || r.p.platforms[fp])
+    .filter(r => !fs || (fs === "in" ? r.st > 0 : fs === "out" ? r.st <= 0 : (r.d != null && r.d !== Infinity && r.d <= 14)));
+  const all = P.filter(p => p.id != null);
+  $("u-count").textContent = `${rows.length} / ${all.length} ürün`;
+  const stockVal = rows.reduce((a, r) => a + Math.max(0, r.st || 0) * (r.p.buy || 0), 0);
+  $("u-kpis").innerHTML = [
+    ["Ürün", N(rows.length), `${N(rows.filter(r => r.st > 0).length)} stokta`],
+    ["Toplam stok", N(rows.reduce((a, r) => a + Math.max(0, r.st || 0), 0)), W.map((w, i) => `${w}: ${N(rows.reduce((a, r) => a + Math.max(0, r.p.stock?.[i] || 0), 0))}`).join(" · ")],
+    ["Stok değeri (alış)", TL(stockVal), "Pozitif stok × alış fiyatı"],
+    ["Tükenen", N(rows.filter(r => r.st <= 0).length), "Stok 0 veya eksi"],
+    ["Kritik (≤ 14 gün)", N(rows.filter(r => r.d != null && r.d > 0 && r.d !== Infinity && r.d <= 14).length), "Son 30 gün hızına göre"],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+  table("u-table", [
+    { h: "Resim", f: r => img(r.p) },
+    { h: "Kod", v: r => r.p.sku, f: r => `<b>${esc(r.p.sku)}</b>` },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<a class="link" data-pi="${r.i}"><b>${esc(r.p.name)}</b></a><span class="chip dark">BARKOD: ${esc(r.p.barcode || "–")}</span><span class="chip">${esc(r.p.brand)}</span>${r.p.category ? `<span class="chip">${esc(r.p.category)}</span>` : ""}` },
+    { h: "Satış fiyatı", num: 1, v: r => r.p.sale, f: r => r.p.sale != null ? TL(r.p.sale) : "–" },
+    { h: "Alış fiyatı", num: 1, v: r => r.p.buy, f: r => r.p.buy != null ? TL(r.p.buy) : "–" },
+    { h: "Brüt marj", num: 1, v: r => margin(r.p), f: r => margin(r.p) == null ? "–" : pct(margin(r.p)) },
+    { h: "Stok", v: r => r.st, f: r => `<div class="stk">${W.map((w, i) => `${esc(w)}: <b style="color:${(r.p.stock?.[i] || 0) <= 0 ? "var(--bad)" : "inherit"}">${N(r.p.stock?.[i])}</b>`).join("<br>")}</div>` },
+    { h: "Son 30 gün", num: 1, v: r => r.v30, f: r => N(r.v30) + " adet" },
+    { h: "Stok yeter", num: 1, v: r => r.d === Infinity ? 1e9 : r.d, f: r => coverTag(r.d) },
+    { h: "Platformlar", v: r => Object.keys(r.p.platforms).length, f: r => `<div class="pls">${platforms.filter(k => r.p.platforms[k]).map(k => badge(k, r.p.platforms[k].length, pm(k).l + ": " + r.p.platforms[k].join(", "))).join("") || '<span class="muted">–</span>'}</div>` },
+  ], rows, { sort: 2, dir: "asc", rerender: renderProducts });
+  $("u-table").querySelectorAll("a[data-pi]").forEach(a => a.onclick = () => openProductReport(+a.dataset.pi));
+}
+function margin(p) { if (p.sale == null || p.buy == null || !p.sale) return null; const net = p.sale / (1 + (p.vat || 0) / 100); return (net - p.buy) / net; }
+function openProductReport(pi) { $("r-prod").value = prodLabel(pi); location.hash = "#raporlar"; }
+
+// =========================================================
+// RAPORLAR
+// =========================================================
+const prodLabel = i => `${P[i].sku} — ${P[i].name}`;
+const labelToPi = new Map(P.map((p, i) => [prodLabel(i), i]));
+$("r-prod-list").innerHTML = P.map((p, i) => `<option value="${esc(prodLabel(i))}"></option>`).join("");
+const shopsSorted = SH.map((s, i) => [s, i]).sort((a, b) => (pm(a[0][0]).l + a[0][1]).localeCompare(pm(b[0][0]).l + b[0][1], "tr"));
+shopsSorted.forEach(([s, i]) => $("r-shop").add(new Option(`${pm(s[0]).l} · ${s[1]}`, i)));
+$("r-start").value = dMin; $("r-end").value = dMax > TODAY ? dMax : TODAY;
+["r-start", "r-end", "r-brand", "r-plat", "r-shop"].forEach(id => $(id).addEventListener("change", renderReports));
+$("r-prod").addEventListener("change", renderReports); $("r-prod").addEventListener("input", () => { if (!$("r-prod").value || labelToPi.has($("r-prod").value)) renderReports(); });
+$("r-q").addEventListener("input", renderReports);
+$("r-quick").querySelectorAll("button").forEach(b => b.onclick = () => { const [s, e] = period(b.dataset.q); $("r-start").value = s; $("r-end").value = e; renderReports(); });
+$("r-reset").onclick = () => { ["r-brand", "r-plat", "r-shop", "r-prod", "r-q"].forEach(id => $(id).value = ""); const [s, e] = period("all"); $("r-start").value = s; $("r-end").value = e; renderReports(); };
+let rMetric = "ciro";
+$("r-metric").querySelectorAll("button").forEach(b => b.onclick = () => { rMetric = b.dataset.v; $("r-metric").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderReports(); });
+let lastReportRows = [];
+
+function renderReports() {
+  let s = $("r-start").value || dMin, e = $("r-end").value || TODAY; if (s > e) [s, e] = [e, s];
+  const fb = $("r-brand").value, fp = $("r-plat").value, fsh = $("r-shop").value, fpi = labelToPi.get($("r-prod").value);
+  const days = daysBetween(s, e);
+  const byP = new Map(), byB = new Map(), byS = new Map(), byDay = {}, orderSet = new Set(), cancelOrders = new Set();
+  let T = { q: 0, tlq: 0, a: 0, usd: 0, net: 0, cost: 0, costKnown: true, cq: 0, ca: 0, cusd: 0 };
+  for (const l of L) {
+    const oi = l[0], d = oDay[oi]; if (d < s || d > e) continue;
+    const o = O[oi], plat = oPlat[oi];
+    if (fp && plat !== fp) continue; if (fsh !== "" && o[1] != fsh) continue;
+    const p = P[l[1]]; if (fb && p.brand !== fb) continue; if (fpi != null && l[1] !== fpi) continue;
+    const [, pi, q, a, can, tl, vat] = l;
+    const x = byP.get(pi) || { pi, q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, plats: {}, orders: new Set() };
+    const bx = byB.get(p.brand) || { b: p.brand, q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, orders: new Set() };
+    const sx = byS.get(o[1]) || { s: o[1], q: 0, a: 0, usd: 0, cq: 0, ca: 0, orders: new Set() };
+    if (can) {
+      x.cq += q; bx.cq += q; sx.cq += q; T.cq += q; if (tl) { x.ca += a; bx.ca += a; sx.ca += a; T.ca += a; } else T.cusd += a; cancelOrders.add(oi);
+    } else {
+      const net = tl ? a / (1 + vat / 100) : 0, cost = tl && p.buy != null ? p.buy * q : 0;
+      x.q += q; bx.q += q; sx.q += q; T.q += q; x.orders.add(oi); bx.orders.add(oi); sx.orders.add(oi); orderSet.add(oi);
+      const px = x.plats[plat] ||= { q: 0, a: 0, usd: 0 }; px.q += q;
+      if (tl) { T.tlq += q; x.a += a; bx.a += a; sx.a += a; T.a += a; px.a += a; x.net += net; bx.net += net; T.net += net; x.cost += cost; bx.cost += cost; T.cost += cost; if (p.buy == null) T.costKnown = false; }
+      else { x.usd += a; bx.usd += a; sx.usd += a; T.usd += a; px.usd += a; }
+      const dd = byDay[d] ||= { q: 0, a: 0 }; dd.q += q; if (tl) dd.a += a;
+    }
+    byP.set(pi, x); byB.set(p.brand, bx); byS.set(o[1], sx);
+  }
+  const profit = T.net - T.cost;
+  $("r-kpis").innerHTML = [
+    ["Sipariş", N(orderSet.size), `${fmtD(s)} – ${fmtD(e)} (${days} gün)`, "var(--s1)"],
+    ["Satılan adet", N(T.q), `Günlük ort. ${nf2.format(T.q / days)}`, "var(--s1)"],
+    ["Ciro (KDV dahil)", TL(T.a), T.usd ? `+ ${USD(T.usd)} Ozon` : `Günlük ort. ${TL(T.a / days)}`, "var(--s1)"],
+    ["Ort. sepet", orderSet.size ? TL(T.a / orderSet.size) : "–", "Ciro ÷ sipariş", "var(--s1)"],
+    ["Ort. satış fiyatı", T.tlq ? TL(T.a / T.tlq) : "–", "TL satırlar, adet başına", "var(--s1)"],
+    ["Brüt kâr (tahmini)", TL(profit), T.net ? `Marj ${pct(profit / T.net)} · komisyon/kargo/reklam hariç` : "", "var(--good)"],
+    ["İptal", N(T.cq) + " adet", `${TL(T.ca)} · ${N(cancelOrders.size)} sipariş`, "var(--s2)"],
+  ].map(([l, v, n, c]) => `<div class="kpi"><div class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:6px"></span>${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  // ürün tablosu
+  const q = norm($("r-q").value.trim());
+  const rows = [...byP.values()].filter(x => x.q || x.cq).filter(x => !q || norm(P[x.pi].name + " " + P[x.pi].sku + " " + P[x.pi].barcode).includes(q)).map(x => {
+    const p = P[x.pi], st = stockOf(p), tlq = x.q - Object.entries(x.plats).filter(([k, v]) => v.usd && !v.a).reduce((a, [, v]) => a + v.q, 0);
+    const avg = tlq ? x.a / tlq : null, rate = x.q / days;
+    return { ...x, p, st, avg, tlq, cover: st == null ? null : st <= 0 ? 0 : rate ? st / rate : Infinity, profit: x.net - x.cost };
+  });
+  lastReportRows = rows;
+  const sum = k => rows => rows.reduce((a, r) => a + (r[k] || 0), 0);
+  table("r-table", [
+    { h: "Resim", f: r => img(r.p) },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="chip dark">${esc(r.p.sku)}</span><span class="chip">${esc(r.p.brand)}</span>` },
+    { h: "Alış fiyatı", num: 1, v: r => r.p.buy, f: r => r.p.buy != null ? TL(r.p.buy) : "–" },
+    { h: "Ort. satış fiyatı", num: 1, v: r => r.avg, f: r => r.avg != null ? `<b>${TL(r.avg)}</b>${r.p.sale ? `<div class="muted" style="font-size:11px">Liste: ${TL(r.p.sale)}</div>` : ""}` : (r.usd ? USD(r.usd / r.q) : "–") },
+    { h: "Satılan adet", num: 1, v: r => r.q, f: r => `<b>${N(r.q)}</b>`, sum: rows => N(sum("q")(rows)) },
+    { h: "Ciro", num: 1, v: r => r.a, f: r => TL(r.a) + (r.usd ? `<div class="muted" style="font-size:11px">+ ${USD(r.usd)}</div>` : ""), sum: rows => TL(sum("a")(rows)) },
+    { h: "Platform bazlı (adet · ort. fiyat)", v: r => Object.keys(r.plats).length, f: r => `<div class="pbreak">${Object.entries(r.plats).sort((a, b) => b[1].q - a[1].q).map(([k, v]) =>
+        `<div>${badge(k, 0)}<b>${N(v.q)}</b> adet · ${v.a ? TL(v.a / v.q) : v.usd ? USD(v.usd / v.q) : "–"}</div>`).join("")}</div>` },
+    { h: "Anlık stok", num: 1, v: r => r.st, f: r => r.st == null ? "–" : `<b style="color:${r.st <= 0 ? "var(--bad)" : "inherit"}">${N(r.st)}</b><div class="muted" style="font-size:11px">${W.map((w, i) => `${esc(w)}: ${N(r.p.stock[i])}`).join("<br>")}</div>`, sum: rows => N(rows.reduce((a, r) => a + Math.max(0, r.st || 0), 0)) },
+    { h: "Stok yeter", num: 1, v: r => r.cover === Infinity ? 1e9 : r.cover, f: r => coverTag(r.cover) },
+    { h: "İptal", num: 1, v: r => r.cq, f: r => r.cq ? `${N(r.cq)} adet<div class="muted" style="font-size:11px">${TL(r.ca)}</div>` : "–", sum: rows => N(sum("cq")(rows)) },
+    { h: "Brüt kâr (tah.)", num: 1, v: r => r.p.buy == null ? null : r.profit, f: r => r.p.buy == null || !r.a ? "–" : `<b style="color:${r.profit < 0 ? "var(--bad)" : "inherit"}">${TL(r.profit)}</b><div class="muted" style="font-size:11px">${r.net ? pct(r.profit / r.net) : ""}</div>`, sum: rows => TL(rows.reduce((a, r) => a + (r.p.buy == null ? 0 : r.profit), 0)) },
+  ], rows, { sort: 5, total: true, rerender: renderReports });
+
+  // günlük grafik
+  const dl = []; for (let d = s; d <= e && dl.length < 800; d = addDays(d, 1)) dl.push(d);
+  barChart("r-trend", dl.map(d => ({ d, label: d.slice(8, 10) + "." + d.slice(5, 7), v: rMetric === "ciro" ? (byDay[d]?.a || 0) : (byDay[d]?.q || 0) })), "var(--s1)",
+    p => `<b>${fmtD(p.d)}</b><br>Ciro: ${TL(byDay[p.d]?.a)}<br>Adet: ${N(byDay[p.d]?.q)}`);
+
+  // marka
+  const brows = [...byB.values()].map(x => ({ ...x, n: x.orders.size, profit: x.net - x.cost }));
+  table("r-brandt", [
+    { h: "Marka", v: r => r.b },
+    { h: "Sipariş", num: 1, v: r => r.n, f: r => N(r.n) },
+    { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: rows => N(sum("q")(rows)) },
+    { h: "Ciro", num: 1, v: r => r.a, f: r => TL(r.a), sum: rows => TL(sum("a")(rows)) },
+    { h: "Pay", num: 1, v: r => r.a / (T.a || 1), f: r => pct(r.a / (T.a || 1)) },
+    { h: "Ort. fiyat", num: 1, v: r => r.q ? r.a / r.q : 0, f: r => r.q ? TL(r.a / r.q) : "–" },
+    { h: "Brüt kâr (tah.)", num: 1, v: r => r.profit, f: r => TL(r.profit), sum: rows => TL(rows.reduce((a, r) => a + r.profit, 0)) },
+  ], brows.filter(r => r.q), { sort: 3, total: true, rerender: renderReports });
+
+  // platform / mağaza
+  const srows = [...byS.values()].map(x => ({ ...x, n: x.orders.size, plat: SH[x.s][0], shop: SH[x.s][1] }));
+  table("r-platt", [
+    { h: "Platform", v: r => pm(r.plat).l + r.shop, f: r => `<span style="display:inline-flex;gap:8px;align-items:center">${badge(r.plat, 0)}${esc(pm(r.plat).l)} <span class="muted">· ${esc(r.shop)}</span></span>` },
+    { h: "Sipariş", num: 1, v: r => r.n, f: r => N(r.n), sum: () => N(orderSet.size) },
+    { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: rows => N(sum("q")(rows)) },
+    { h: "Ciro", num: 1, v: r => r.a + r.usd * 0.0001, f: r => r.usd && !r.a ? USD(r.usd) : TL(r.a), sum: rows => TL(sum("a")(rows)) },
+    { h: "Ort. fiyat", num: 1, v: r => r.q ? (r.a || r.usd) / r.q : 0, f: r => r.q ? (r.usd && !r.a ? USD(r.usd / r.q) : TL(r.a / r.q)) : "–" },
+    { h: "Ort. sepet", num: 1, v: r => r.n ? (r.a || r.usd) / r.n : 0, f: r => r.n ? (r.usd && !r.a ? USD(r.usd / r.n) : TL(r.a / r.n)) : "–" },
+  ], srows.filter(r => r.q), { sort: 3, total: true, rerender: renderReports });
+
+  // iptaller
+  table("r-cancel", [
+    { h: "", f: r => img(r.p) },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="chip dark">${esc(r.p.sku)}</span>` },
+    { h: "İptal adet", num: 1, v: r => r.cq, f: r => N(r.cq), sum: rows => N(sum("cq")(rows)) },
+    { h: "İptal tutarı", num: 1, v: r => r.ca, f: r => TL(r.ca), sum: rows => TL(sum("ca")(rows)) },
+    { h: "İptal oranı", num: 1, v: r => r.cq / ((r.q + r.cq) || 1), f: r => pct(r.cq / ((r.q + r.cq) || 1)) },
+  ], rows.filter(r => r.cq), { sort: 2, total: true, empty: "Bu filtrelerde iptal yok.", rerender: renderReports });
+}
+
+$("r-csv").onclick = () => {
+  const W2 = W;
+  const head = ["Kod", "Barkod", "Ürün", "Marka", "Alış fiyatı", "Ort. satış fiyatı", "Satılan adet", "Ciro (TL)", "Ciro (USD)",
+    ...platforms.flatMap(p => [pm(p).l + " adet", pm(p).l + " ort. fiyat"]), "Anlık stok", ...W2.map(w => "Stok: " + w), "İptal adet", "İptal tutarı", "Brüt kâr (tahmini)"];
+  const n2 = v => v == null || !isFinite(v) ? "" : String(Math.round(v * 100) / 100).replace(".", ",");
+  const rows = lastReportRows.map(r => [r.p.sku, r.p.barcode, r.p.name, r.p.brand, n2(r.p.buy), n2(r.avg), n2(r.q), n2(r.a), n2(r.usd),
+    ...platforms.flatMap(p => { const v = r.plats[p]; return v ? [n2(v.q), n2(v.a ? v.a / v.q : v.usd / v.q)] : ["", ""]; }),
+    n2(r.st), ...W2.map((w, i) => n2(r.p.stock?.[i])), n2(r.cq), n2(r.ca), r.p.buy == null ? "" : n2(r.profit)]);
+  const csv = "﻿" + [head, ...rows].map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `urun-raporu_${$("r-start").value}_${$("r-end").value}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// =========================================================
+// sayfa geçişi
+// =========================================================
+function route() {
+  const p = (location.hash || "#ana").slice(1); const pg = ["ana", "urunler", "raporlar"].includes(p) ? p : "ana";
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + pg));
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.p === pg) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  renderAll(); scrollTo(0, 0);
+}
+function renderAll() {
+  const p = (location.hash || "#ana").slice(1);
+  if (p === "urunler") renderProducts(); else if (p === "raporlar") renderReports(); else renderHome();
+}
+addEventListener("hashchange", route);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+$("h-more").onclick = () => { const [s, e] = period("month"); $("r-start").value = s; $("r-end").value = e; };
+route();
+</script>
+</body>
+</html>
