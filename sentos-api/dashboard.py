@@ -104,10 +104,10 @@ def main():
     db_path = os.environ.get("SENTOS_DB") or os.path.join(HERE, "data", "sentos.db")
     image_dir = os.environ.get("SENTOS_IMAGE_DIR") or os.path.join(HERE, "data", "images")
     data = build(db_path, image_dir)
-    with open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, "panel", "templates", "dashboard.html"), encoding="utf-8") as f:
         html = f.read()
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = html.replace("/*__DATA__*/null", payload)
+    html = html.replace("/*__DATA__*/null", payload).replace("<!--__TOPEXTRA__-->", "")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)

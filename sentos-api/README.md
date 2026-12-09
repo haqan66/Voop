@@ -64,6 +64,10 @@ Kaynak: https://api.sentos.com.tr/docs (OpenAPI 3.0, sürüm 1.5.2). Tam şartna
 - `GET|POST /sales-channels` · `PUT /sales-channels/{id}`
 - `GET /claims` (tarih, sipariş, `platform`, `shop_id` filtreleri) · `GET /claims/{id}`
 
+## Hosting sürümü (PHP) — `panel/`
+
+Linux + PHP hostingde çalışan, şifreli web paneli: Ana Sayfa, Ürünler, Raporlar ve Sentos'tan **yalnızca okuyarak** veri çeken **Veri çek** düğmesi. Kurulum: [`panel/KURULUM.md`](panel/KURULUM.md). Veritabanı şeması bu klasördeki Python aracıyla aynıdır.
+
 ## Kendi bilgisayarınızda çalıştırma (Windows)
 
 1. **Python kurun:** https://www.python.org/downloads/ → kurulumda **“Add python.exe to PATH”** kutusunu işaretleyin.
