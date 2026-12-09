@@ -47,7 +47,7 @@ button, input, select { font: inherit; color: inherit; }
 .top-in { max-width: 1440px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; min-height: 56px; flex-wrap: wrap; }
 .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
 .brand i { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 14px; }
-nav { display: flex; gap: 4px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
 nav a { text-decoration: none; color: var(--text-2); padding: 8px 12px; border-radius: 8px; font-weight: 550; }
 nav a:hover { background: var(--surface-2); }
 nav a[aria-current="page"] { background: var(--text); color: var(--surface); }
@@ -140,6 +140,17 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 .minibar { height: 6px; border-radius: 3px; background: var(--s1-soft); position: relative; margin-top: 4px; min-width: 60px; }
 .minibar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--s1); }
 @media (max-width: 600px) { .cards { grid-template-columns: 1fr 1fr; gap: 10px; } .pc { padding: 10px; gap: 8px; } .pc .v { font-size: 15px; } .big { min-height: 0; } .top .meta { display: none; } .kpis { grid-template-columns: 1fr 1fr; } .kpi .v { white-space: normal; font-size: 16px; } .filters .grow input, .search { width: 100%; } }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
+.fgrid label, .fl { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
+.fgrid input, .fgrid select, .fl input, .fl select { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; min-width: 0; width: 100%; }
+.fgrid input.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fsec { font-size: 12px; font-weight: 650; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 8px; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.danger { color: var(--bad); }
+.btn.sm { padding: 3px 8px; font-size: 12px; }
+.formmsg { font-size: 12px; margin-left: 8px; }
+.setbox { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.setbox input[type=number] { width: 90px; }
 @media print { .top, .filters, .pbtns, .btn { display: none !important; } .tbl-wrap { max-height: none; overflow: visible; } }
 </style>
 </head>
@@ -150,6 +161,8 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
     <nav>
       <a href="#ana" data-p="ana">Ana Sayfa</a>
       <a href="#urunler" data-p="urunler">Ürünler</a>
+      <a href="#stok" data-p="stok">Stok Takip</a>
+      <a href="#reklam" data-p="reklam">Reklam Giderleri</a>
       <a href="#raporlar" data-p="raporlar">Raporlar</a>
     </nav>
     <div class="meta"><span id="meta"></span><br><!--__TOPEXTRA__--><button class="btn" id="theme" type="button" style="padding:2px 8px;font-size:11px;margin-top:2px">Koyu / açık tema</button></div>
@@ -239,7 +252,72 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
       <div class="card"><div class="card-h"><h2>Marka bazlı</h2></div><div class="tbl-wrap" id="r-brandt"></div></div>
       <div class="card"><div class="card-h"><h2>Platform / mağaza bazlı</h2></div><div class="tbl-wrap" id="r-platt"></div></div>
     </div>
+    <div class="card">
+      <div class="card-h"><h2>Reklam giderleri ve net kâr</h2><span class="muted" style="font-size:12px" id="r-adnote"></span></div>
+      <div class="tbl-wrap" id="r-adt"></div>
+      <p class="note" style="margin:10px 2px 0">Reklam giderleri mağaza bazlı girildiği için marka / ürün filtresinden etkilenmez. Birden fazla güne yayılan kayıtlar, seçili aralığa düşen gün sayısı oranında dağıtılır. ACOS = reklam ÷ ciro, ROAS = ciro ÷ reklam. Net kâr (tahmini) = brüt kâr − reklam ve kupon giderleri; komisyon ve kargo hariç.</p>
+    </div>
     <div class="card"><div class="card-h"><h2>İptaller</h2><span class="muted" style="font-size:12px">Satışlardan ayrı</span></div><div class="tbl-wrap" id="r-cancel"></div></div>
+  </section>
+
+  <!-- STOK TAKİP -->
+  <section class="page" id="p-stok">
+    <div class="filters">
+      <div class="setbox">
+        <label>Depo <select id="s-wh"></select></label>
+        <label>Satış dönemi (son … gün) <input type="number" id="s-days" min="1" max="365" step="1"></label>
+        <label>Hedef stok (… günlük) <input type="number" id="s-target" min="1" max="365" step="1"></label>
+        <button class="btn" id="s-default" type="button">Varsayılan (30 / 15)</button>
+      </div>
+      <label class="grow">Ara <input type="search" id="s-q" placeholder="Ürün adı, kod veya barkod"></label>
+      <label>Marka <select id="s-brand"><option value="">Tüm markalar</option></select></label>
+      <label>Durum <select id="s-status"><option value="">Tümü</option><option value="pull">Stok çek</option><option value="ok">Stok yeterli</option><option value="none">Satış yok</option></select></label>
+      <button class="btn" id="s-csv" type="button" style="margin-left:auto">Çekme listesi (CSV)</button>
+    </div>
+    <div class="kpis" id="s-kpis"></div>
+    <div class="card">
+      <div class="card-h"><h2 id="s-title">Stok ihtiyacı</h2><span class="muted" id="s-count" style="font-size:12px"></span></div>
+      <div class="tbl-wrap" id="s-table" style="max-height:none"></div>
+      <p class="note" style="margin:10px 2px 0" id="s-note"></p>
+    </div>
+  </section>
+
+  <!-- REKLAM GİDERLERİ -->
+  <section class="page" id="p-reklam">
+    <div class="card">
+      <div class="card-h"><h2 id="a-ftitle">Reklam gideri ekle</h2><span class="muted" style="font-size:12px">Tutarları TL olarak, KDV dahil girin. Günlük, haftalık veya aylık dönem girebilirsiniz.</span></div>
+      <form id="a-form" autocomplete="off">
+        <input type="hidden" name="id" value="">
+        <div class="fgrid">
+          <label>Mağaza <select name="store" required></select></label>
+          <label>Dönem başlangıç <input type="date" name="start_date" required></label>
+          <label>Dönem bitiş <input type="date" name="end_date" required></label>
+          <div class="fl"><span>Hızlı dönem</span><span class="seg" id="a-quick"><button class="btn sm" type="button" data-q="today">Bugün</button><button class="btn sm" type="button" data-q="yesterday">Dün</button><button class="btn sm" type="button" data-q="month">Bu ay</button><button class="btn sm" type="button" data-q="lastmonth">Geçen ay</button></span></div>
+        </div>
+        <div class="fsec">Reklamlar</div>
+        <div class="fgrid" id="a-ads"></div>
+        <div class="fsec">Kuponlar</div>
+        <div class="fgrid" id="a-coupons"></div>
+        <div class="fgrid" style="margin-top:12px"><label style="grid-column:1/-1">Not (isteğe bağlı) <input name="note" maxlength="500" placeholder="ör. Kasım kampanyası"></label></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" type="submit" id="a-save">Kaydet</button>
+          <button class="btn" type="button" id="a-cancel" hidden>Düzenlemeyi iptal et</button>
+          <span class="formmsg" id="a-msg"></span>
+          <span class="muted" style="margin-left:auto;font-size:13px">Toplam: <b id="a-sum">0,00 ₺</b></span>
+        </div>
+      </form>
+    </div>
+    <div class="filters">
+      <label>Başlangıç <input type="date" id="a-start"></label>
+      <label>Bitiş <input type="date" id="a-end"></label>
+      <label>Mağaza <select id="a-shop"><option value="">Tüm mağazalar</option></select></label>
+      <span class="muted" style="font-size:12px;align-self:center">Dönemi seçilen aralıkla kesişen kayıtlar listelenir.</span>
+    </div>
+    <div class="kpis" id="a-kpis"></div>
+    <div class="card">
+      <div class="card-h"><h2>Girilen kayıtlar</h2><a class="link" href="#raporlar">Raporlarda gör →</a></div>
+      <div class="tbl-wrap" id="a-table"></div>
+    </div>
   </section>
 </main>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -536,20 +614,24 @@ function renderReports() {
     const [, pi, q, a, can, tl, vat] = l;
     const x = byP.get(pi) || { pi, q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, plats: {}, orders: new Set() };
     const bx = byB.get(p.brand) || { b: p.brand, q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, orders: new Set() };
-    const sx = byS.get(o[1]) || { s: o[1], q: 0, a: 0, usd: 0, cq: 0, ca: 0, orders: new Set() };
+    const sx = byS.get(o[1]) || { s: o[1], q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, orders: new Set() };
     if (can) {
       x.cq += q; bx.cq += q; sx.cq += q; T.cq += q; if (tl) { x.ca += a; bx.ca += a; sx.ca += a; T.ca += a; } else T.cusd += a; cancelOrders.add(oi);
     } else {
       const net = tl ? a / (1 + vat / 100) : 0, cost = tl && p.buy != null ? p.buy * q : 0;
       x.q += q; bx.q += q; sx.q += q; T.q += q; x.orders.add(oi); bx.orders.add(oi); sx.orders.add(oi); orderSet.add(oi);
       const px = x.plats[plat] ||= { q: 0, a: 0, usd: 0 }; px.q += q;
-      if (tl) { T.tlq += q; x.a += a; bx.a += a; sx.a += a; T.a += a; px.a += a; x.net += net; bx.net += net; T.net += net; x.cost += cost; bx.cost += cost; T.cost += cost; if (p.buy == null) T.costKnown = false; }
+      if (tl) { T.tlq += q; x.a += a; bx.a += a; sx.a += a; T.a += a; px.a += a; x.net += net; bx.net += net; sx.net += net; T.net += net; x.cost += cost; bx.cost += cost; sx.cost += cost; T.cost += cost; if (p.buy == null) T.costKnown = false; }
       else { x.usd += a; bx.usd += a; sx.usd += a; T.usd += a; px.usd += a; }
       const dd = byDay[d] ||= { q: 0, a: 0 }; dd.q += q; if (tl) dd.a += a;
     }
     byP.set(pi, x); byB.set(p.brand, bx); byS.set(o[1], sx);
   }
   const profit = T.net - T.cost;
+  // reklam giderleri (mağaza bazlı; platform/mağaza filtresine uyar, marka/ürün filtresine uymaz)
+  const keepAd = (pl, sh) => fsh !== "" ? (pl === SH[fsh][0] && sh === SH[fsh][1]) : fp ? pl === fp : true;
+  const adm = adAlloc(s, e, keepAd), adTotal = [...adm.values()].reduce((a, x) => a + x.t, 0);
+  const narrowed = !!(fb || fpi != null);
   $("r-kpis").innerHTML = [
     ["Sipariş", N(orderSet.size), `${fmtD(s)} – ${fmtD(e)} (${days} gün)`, "var(--s1)"],
     ["Satılan adet", N(T.q), `Günlük ort. ${nf2.format(T.q / days)}`, "var(--s1)"],
@@ -557,6 +639,8 @@ function renderReports() {
     ["Ort. sepet", orderSet.size ? TL(T.a / orderSet.size) : "–", "Ciro ÷ sipariş", "var(--s1)"],
     ["Ort. satış fiyatı", T.tlq ? TL(T.a / T.tlq) : "–", "TL satırlar, adet başına", "var(--s1)"],
     ["Brüt kâr (tahmini)", TL(profit), T.net ? `Marj ${pct(profit / T.net)} · komisyon/kargo/reklam hariç` : "", "var(--good)"],
+    ["Reklam + kupon gideri", TL(adTotal), adTotal ? `ACOS ${pct(adTotal / (T.a || NaN))} · ROAS ${T.a ? nf2.format(T.a / adTotal) : "–"}${narrowed ? " · mağaza toplamı" : ""}` : "Bu aralıkta kayıt yok", "var(--warn)"],
+    ["Net kâr (tahmini)", TL(profit - adTotal), narrowed ? "Marka/ürün filtresinde reklam tümüyle düşülür" : (T.net ? `Marj ${pct((profit - adTotal) / T.net)} · brüt kâr − reklam` : ""), "var(--good)"],
     ["İptal", N(T.cq) + " adet", `${TL(T.ca)} · ${N(cancelOrders.size)} sipariş`, "var(--s2)"],
   ].map(([l, v, n, c]) => `<div class="kpi"><div class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:6px"></span>${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
 
@@ -612,6 +696,24 @@ function renderReports() {
     { h: "Ort. sepet", num: 1, v: r => r.n ? (r.a || r.usd) / r.n : 0, f: r => r.n ? (r.usd && !r.a ? USD(r.usd / r.n) : TL(r.a / r.n)) : "–" },
   ], srows.filter(r => r.q), { sort: 3, total: true, rerender: renderReports });
 
+  // reklam giderleri — mağaza bazlı
+  const arow = new Map();
+  for (const x of byS.values()) { const [pl, sh] = SH[x.s]; const k = storeKey(pl, sh), r = arow.get(k) || { pl, sh, a: 0, usd: 0, net: 0, cost: 0, v: ADF.map(() => 0), t: 0 }; r.a += x.a; r.usd += x.usd; r.net += x.net; r.cost += x.cost; arow.set(k, r); }
+  for (const [k, x] of adm) { const r = arow.get(k) || { pl: x.pl, sh: x.sh, a: 0, usd: 0, net: 0, cost: 0, v: ADF.map(() => 0), t: 0 }; x.v.forEach((v, i) => r.v[i] += v); r.t += x.t; arow.set(k, r); }
+  const arows = [...arow.values()].filter(r => r.a || r.t).map(r => ({ ...r, profit: r.net - r.cost - r.t }));
+  $("r-adnote").textContent = narrowed ? "Marka/ürün filtresi reklam tutarlarına uygulanmaz" : `${fmtD(s)} – ${fmtD(e)}`;
+  const asum = f => rows => TL(rows.reduce((a, r) => a + f(r), 0));
+  table("r-adt", [
+    { h: "Mağaza", v: r => storeLabel(r.pl, r.sh), f: r => r.pl === "genel" ? esc(r.sh) : `<span style="display:inline-flex;gap:6px;align-items:center">${badge(r.pl, 0)}${esc(r.sh)}</span>` },
+    { h: "Ciro", num: 1, v: r => r.a, f: r => r.a ? TL(r.a) : r.usd ? USD(r.usd) : "–", sum: asum(r => r.a) },
+    ...ADF.map((f, i) => ({ h: ADSHORT[i], num: 1, v: r => r.v[i], f: r => r.v[i] ? TL(r.v[i]) : '<span class="muted">–</span>', sum: asum(r => r.v[i]) })),
+    { h: "Toplam gider", num: 1, v: r => r.t, f: r => `<b>${TL(r.t)}</b>`, sum: asum(r => r.t) },
+    { h: "ACOS", num: 1, v: r => r.a ? r.t / r.a : null, f: r => r.a && r.t ? `<span class="tag ${r.t / r.a > .2 ? "bad" : r.t / r.a > .1 ? "warn" : "good"}">${pct(r.t / r.a)}</span>` : "–", sum: rows => { const a = rows.reduce((x, r) => x + r.a, 0), t = rows.reduce((x, r) => x + r.t, 0); return a && t ? pct(t / a) : "–"; } },
+    { h: "ROAS", num: 1, v: r => r.t ? r.a / r.t : null, f: r => r.t && r.a ? nf2.format(r.a / r.t) : "–", sum: rows => { const a = rows.reduce((x, r) => x + r.a, 0), t = rows.reduce((x, r) => x + r.t, 0); return a && t ? nf2.format(a / t) : "–"; } },
+    { h: "Brüt kâr (tah.)", num: 1, v: r => r.net - r.cost, f: r => r.a ? TL(r.net - r.cost) : "–", sum: asum(r => r.net - r.cost) },
+    { h: "Net kâr (tah.)", num: 1, v: r => r.profit, f: r => `<b style="color:${r.profit < 0 ? "var(--bad)" : "inherit"}">${TL(r.profit)}</b>`, sum: asum(r => r.profit) },
+  ], arows, { sort: 9, total: true, rerender: renderReports, empty: "Bu aralıkta satış veya reklam gideri yok." });
+
   // iptaller
   table("r-cancel", [
     { h: "", f: r => img(r.p) },
@@ -636,17 +738,233 @@ $("r-csv").onclick = () => {
 };
 
 // =========================================================
+// ortak: panel API (yalnızca panelin kendi veritabanına yazar; Sentos'a istek atmaz)
+// =========================================================
+const CSRF = /*__CSRF__*/"";
+async function api(action, data) {
+  const f = new FormData(); f.append("action", action); f.append("csrf", CSRF);
+  for (const [k, v] of Object.entries(data || {})) f.append(k, v);
+  let j;
+  try { const r = await fetch("api.php", { method: "POST", body: f, credentials: "same-origin" }); j = await r.json(); }
+  catch (e) { return { ok: false, error: "Sunucuya ulaşılamadı. Bu sayfa çevrimdışı açılmış olabilir." }; }
+  return j;
+}
+const settings = (() => { try { return JSON.parse((D.settings || {}).stock || "{}"); } catch (e) { return {}; } })();
+
+// =========================================================
+// STOK TAKİP
+// =========================================================
+const whDefault = Math.max(0, W.findIndex(w => norm(w).includes("portiga")));
+W.forEach((w, i) => $("s-wh").add(new Option(w, i)));
+brands.forEach(b => $("s-brand").add(new Option(b, b)));
+const stockCfg = {
+  wh: Number.isInteger(settings.wh) && settings.wh < W.length ? settings.wh : whDefault,
+  days: settings.days > 0 ? settings.days : 30,
+  target: settings.target > 0 ? settings.target : 15,
+};
+$("s-wh").value = stockCfg.wh; $("s-days").value = stockCfg.days; $("s-target").value = stockCfg.target;
+let saveT;
+function saveStockCfg() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => api("setting_save", { k: "stock", v: JSON.stringify(stockCfg) }), 600);
+}
+function readStockCfg() {
+  const d = Math.round(+$("s-days").value), t = Math.round(+$("s-target").value);
+  if (d >= 1 && d <= 365) stockCfg.days = d;
+  if (t >= 1 && t <= 365) stockCfg.target = t;
+  stockCfg.wh = +$("s-wh").value;
+  saveStockCfg(); renderStock();
+}
+["s-days", "s-target"].forEach(id => $(id).addEventListener("input", readStockCfg));
+$("s-wh").addEventListener("change", readStockCfg);
+$("s-default").onclick = () => { $("s-days").value = 30; $("s-target").value = 15; $("s-wh").value = whDefault; readStockCfg(); };
+["s-q", "s-brand", "s-status"].forEach(id => $(id).addEventListener(id === "s-q" ? "input" : "change", renderStock));
+let lastStockRows = [];
+
+function stockRows() {
+  const { wh, days, target } = stockCfg, e = TODAY, s = addDays(TODAY, -(days - 1));
+  const sold = new Map();
+  for (const l of L) { if (l[4]) continue; const d = oDay[l[0]]; if (d < s || d > e) continue; sold.set(l[1], (sold.get(l[1]) || 0) + l[2]); }
+  return P.map((p, i) => {
+    if (p.id == null) return null;
+    const q = sold.get(i) || 0, daily = q / days, need = Math.ceil(daily * target - 1e-9);
+    const st = p.stock ? p.stock[wh] || 0 : 0;
+    const other = p.stock ? p.stock.reduce((a, v, k) => a + (k === wh ? 0 : Math.max(0, v || 0)), 0) : 0;
+    const pull = Math.max(0, need - Math.max(0, st));
+    const status = !q ? "none" : st < need ? "pull" : "ok";
+    const cover = daily ? Math.max(0, st) / daily : null;
+    return { p, i, q, daily, need, st, other, pull, status, cover };
+  }).filter(Boolean);
+}
+function renderStock() {
+  const { wh, days, target } = stockCfg, whName = W[wh] || "Depo";
+  const all = stockRows();
+  const q = norm($("s-q").value.trim()), fb = $("s-brand").value, fs = $("s-status").value;
+  const rows = all.filter(r => (!q || norm(r.p.name + " " + r.p.sku + " " + r.p.barcode).includes(q)) && (!fb || r.p.brand === fb) && (!fs || r.status === fs));
+  lastStockRows = rows;
+  const pulls = all.filter(r => r.status === "pull"), short = pulls.filter(r => r.pull > r.other);
+  $("s-title").textContent = `${whName} — ${target} günlük stok ihtiyacı`;
+  $("s-count").textContent = `${rows.length} / ${all.length} ürün · satış dönemi ${fmtD(addDays(TODAY, -(days - 1)))} – ${fmtD(TODAY)}`;
+  $("s-kpis").innerHTML = [
+    ["Stok çekilecek ürün", N(pulls.length), `${whName} stoğu ${target} günü karşılamıyor`, "var(--bad)"],
+    ["Çekilecek toplam adet", N(pulls.reduce((a, r) => a + r.pull, 0)), `Diğer depolardan ${whName}'ya`, "var(--bad)"],
+    ["Diğer depoda da yetersiz", N(short.length), "Çekilecek adet diğer depoların toplamından fazla", "var(--warn)"],
+    ["Stok yeterli", N(all.filter(r => r.status === "ok").length), `${target} gün ve üzeri`, "var(--good)"],
+    ["Satış yok", N(all.filter(r => r.status === "none").length), `Son ${days} günde satılmadı`, "var(--text-3)"],
+  ].map(([l, v, n, c]) => `<div class="kpi"><div class="l"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:6px"></span>${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+  const otherNames = W.filter((w, k) => k !== wh).join(", ") || "diğer depo";
+  table("s-table", [
+    { h: "Resim", f: r => img(r.p) },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="chip dark">${esc(r.p.sku)}</span><span class="chip">${esc(r.p.brand)}</span>` },
+    { h: `Son ${days} gün satış`, num: 1, v: r => r.q, f: r => N(r.q), sum: rows => N(rows.reduce((a, r) => a + r.q, 0)) },
+    { h: "Günlük ort.", num: 1, v: r => r.daily, f: r => r.daily ? nf2.format(r.daily) : "–" },
+    { h: `${target} günlük ihtiyaç`, num: 1, v: r => r.need, f: r => `<b>${N(r.need)}</b>`, sum: rows => N(rows.reduce((a, r) => a + r.need, 0)) },
+    { h: `${esc(whName)} stok`, num: 1, v: r => r.st, f: r => `<b style="color:${r.st <= 0 ? "var(--bad)" : "inherit"}">${N(r.st)}</b>`, sum: rows => N(rows.reduce((a, r) => a + Math.max(0, r.st), 0)) },
+    { h: "Yeter (gün)", num: 1, v: r => r.cover == null ? 1e9 : r.cover, f: r => r.cover == null ? "–" : (r.cover > 999 ? "999+" : nf0.format(Math.floor(r.cover))) },
+    { h: "Durum", v: r => ({ pull: 0, ok: 1, none: 2 })[r.status], f: r => r.status === "pull" ? `<span class="tag bad">Stok çek</span>` : r.status === "ok" ? `<span class="tag good">Stok yeterli</span>` : `<span class="tag" style="color:var(--text-3)">Satış yok</span>` },
+    { h: "Çekilecek adet", num: 1, v: r => r.pull, f: r => r.pull ? `<b style="color:var(--bad)">${N(r.pull)}</b>` : "–", sum: rows => N(rows.reduce((a, r) => a + r.pull, 0)) },
+    { h: "Diğer depo stok", num: 1, v: r => r.other, f: r => `${N(r.other)}${r.pull && r.pull > r.other ? `<div style="font-size:11px;color:var(--warn)">Yetersiz: ${N(r.pull - r.other)} eksik</div>` : ""}`, sum: rows => N(rows.reduce((a, r) => a + r.other, 0)) },
+  ], rows, { sort: 7, dir: "asc", total: true, rerender: renderStock, empty: "Bu filtrelerde ürün yok." });
+  $("s-note").innerHTML = `Günlük ort. = son ${days} günde satılan adet (iptaller hariç, tüm platformlar) ÷ ${days}. ${target} günlük ihtiyaç = günlük ort. × ${target}, yukarı yuvarlanır. ` +
+    `<b>Stok çek</b>: ${esc(whName)} stoğu ihtiyacın altında; çekilecek adet = ihtiyaç − ${esc(whName)} stoğu. Diğer depo: ${esc(otherNames)}. Stoklar son ürün senkronundaki değerlerdir (${(D.lastSync || "").replace("T", " ").slice(0, 16)}). Ayarlar panele kaydedilir.`;
+}
+$("s-csv").onclick = () => {
+  const { wh, days, target } = stockCfg, whName = W[wh] || "Depo";
+  const n2 = v => v == null || !isFinite(v) ? "" : String(Math.round(v * 100) / 100).replace(".", ",");
+  const head = ["Kod", "Barkod", "Ürün", "Marka", `Son ${days} gün satış`, "Günlük ort.", `${target} günlük ihtiyaç`, `${whName} stok`, "Durum", "Çekilecek adet", "Diğer depo stok"];
+  const rows = lastStockRows.slice().sort((a, b) => b.pull - a.pull).map(r => [r.p.sku, r.p.barcode, r.p.name, r.p.brand, n2(r.q), n2(r.daily), n2(r.need), n2(r.st),
+    r.status === "pull" ? "Stok çek" : r.status === "ok" ? "Stok yeterli" : "Satış yok", n2(r.pull), n2(r.other)]);
+  const csv = "﻿" + [head, ...rows].map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `stok-cekme-listesi_${TODAY}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// =========================================================
+// REKLAM GİDERLERİ
+// =========================================================
+const ADF = [
+  ["product_ads", "Ürün reklamları", "ad"], ["influencer_ads", "Influencer reklamları", "ad"], ["keyword_ads", "Kelime reklamları", "ad"], ["meta_ads", "Meta reklamları", "ad"],
+  ["coupon_audience", "Kupon: Hedef kitle", "cp"], ["coupon_product", "Kupon: Üründen kazan", "cp"], ["coupon_review", "Kupon: Yorum yap kazan", "cp"],
+];
+const ADSHORT = ["Ürün rek.", "Inf. rek.", "Kelime rek.", "Meta rek.", "Kupon hedef kitle", "Kupon üründen kazan", "Kupon yorum yap kazan"];
+// D.ads satırı: [id, başlangıç, bitiş, platform, mağaza, 7 tutar, not]
+const adSum = a => a.slice(5, 12).reduce((x, y) => x + y, 0);
+const storeKey = (pl, sh) => pl + "|" + sh;
+const storeOpts = (() => {
+  const m = new Map();
+  (D.stores || []).forEach(([pl, sh]) => m.set(storeKey(pl, sh), [pl, sh]));
+  SH.forEach(([pl, sh]) => { if (sh && sh !== "-") m.set(storeKey(pl, sh), [pl, sh]); });
+  (D.ads || []).forEach(a => m.set(storeKey(a[3], a[4]), [a[3], a[4]]));
+  m.set(storeKey("genel", "Genel (mağazadan bağımsız)"), ["genel", "Genel (mağazadan bağımsız)"]);
+  return [...m.values()].sort((a, b) => (a[0] === "genel") - (b[0] === "genel") || (pm(a[0]).l + a[1]).localeCompare(pm(b[0]).l + b[1], "tr"));
+})();
+const storeLabel = (pl, sh) => pl === "genel" ? sh : `${pm(pl).l} · ${sh}`;
+const af = $("a-form");
+storeOpts.forEach(([pl, sh]) => { af.store.add(new Option(storeLabel(pl, sh), storeKey(pl, sh))); $("a-shop").add(new Option(storeLabel(pl, sh), storeKey(pl, sh))); });
+const fieldHtml = ([k, l]) => `<label>${l} <input class="num" name="${k}" inputmode="decimal" placeholder="0,00"></label>`;
+$("a-ads").innerHTML = ADF.filter(f => f[2] === "ad").map(fieldHtml).join("");
+$("a-coupons").innerHTML = ADF.filter(f => f[2] === "cp").map(fieldHtml).join("");
+const parseTL = v => { v = String(v || "").replace(/[\s₺]/g, ""); if (v.includes(",")) v = v.replace(/\./g, "").replace(",", "."); const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const fmtIn = n => n ? nf2.format(n) : "";
+function formSum() { $("a-sum").textContent = TL(ADF.reduce((a, [k]) => a + parseTL(af[k].value), 0)); }
+af.addEventListener("input", formSum);
+function resetAdForm() {
+  af.reset(); af.id.value = ""; af.start_date.value = TODAY; af.end_date.value = TODAY;
+  $("a-ftitle").textContent = "Reklam gideri ekle"; $("a-save").textContent = "Kaydet"; $("a-cancel").hidden = true; formSum();
+}
+$("a-quick").querySelectorAll("button").forEach(b => b.onclick = () => { const [s, e] = period(b.dataset.q); af.start_date.value = s; af.end_date.value = e; });
+af.start_date.addEventListener("change", () => { if (!af.end_date.value || af.end_date.value < af.start_date.value) af.end_date.value = af.start_date.value; });
+$("a-cancel").onclick = resetAdForm;
+const msg = (t, ok) => { const m = $("a-msg"); m.textContent = t; m.style.color = ok ? "var(--good)" : "var(--bad)"; if (ok) setTimeout(() => { if (m.textContent === t) m.textContent = ""; }, 3500); };
+af.onsubmit = async ev => {
+  ev.preventDefault();
+  const [pl, ...rest] = af.store.value.split("|"), sh = rest.join("|");
+  if (!af.start_date.value || !af.end_date.value || af.start_date.value > af.end_date.value) return msg("Dönem bitişi başlangıçtan önce olamaz.");
+  const data = { id: af.id.value, start_date: af.start_date.value, end_date: af.end_date.value, platform: pl, shop: sh, note: af.note.value };
+  let total = 0; ADF.forEach(([k]) => { const v = parseTL(af[k].value); if (v < 0) total = -1; data[k] = v.toFixed(2); total += v; });
+  if (total <= 0) return msg("En az bir tutar girin.");
+  $("a-save").disabled = true;
+  const j = await api("ad_save", data);
+  $("a-save").disabled = false;
+  if (!j.ok) return msg(j.error || "Kaydedilemedi.");
+  D.ads = j.ads; const edited = !!data.id; resetAdForm(); af.store.value = storeKey(pl, sh);
+  msg(edited ? "Güncellendi." : "Kaydedildi.", true); renderAds();
+};
+function editAd(id) {
+  const a = D.ads.find(x => x[0] === id); if (!a) return;
+  af.id.value = a[0]; af.start_date.value = a[1]; af.end_date.value = a[2];
+  if (![...af.store.options].some(o => o.value === storeKey(a[3], a[4]))) af.store.add(new Option(storeLabel(a[3], a[4]), storeKey(a[3], a[4])));
+  af.store.value = storeKey(a[3], a[4]);
+  ADF.forEach(([k], i) => af[k].value = fmtIn(a[5 + i])); af.note.value = a[12] || "";
+  $("a-ftitle").textContent = "Kaydı düzenle"; $("a-save").textContent = "Güncelle"; $("a-cancel").hidden = false; formSum();
+  af.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function deleteAd(id) {
+  const a = D.ads.find(x => x[0] === id); if (!a) return;
+  if (!confirm(`${storeLabel(a[3], a[4])} · ${fmtD(a[1])}${a[2] !== a[1] ? " – " + fmtD(a[2]) : ""} · ${TL(adSum(a))}\n\nBu reklam gideri kaydı silinsin mi?`)) return;
+  const j = await api("ad_delete", { id });
+  if (!j.ok) return alert(j.error || "Silinemedi.");
+  D.ads = j.ads; if (+af.id.value === id) resetAdForm(); renderAds();
+}
+// kaydın [s,e] aralığına düşen payı (dönem gün sayısına orantılı)
+function adShare(a, s, e) {
+  const os = a[1] > s ? a[1] : s, oe = a[2] < e ? a[2] : e;
+  if (os > oe) return 0;
+  return daysBetween(os, oe) / daysBetween(a[1], a[2]);
+}
+// seçili aralık + mağaza filtresine göre mağaza bazlı reklam toplamları
+function adAlloc(s, e, keep) {
+  const m = new Map();
+  for (const a of D.ads || []) {
+    if (keep && !keep(a[3], a[4])) continue;
+    const f = adShare(a, s, e); if (!f) continue;
+    const k = storeKey(a[3], a[4]), x = m.get(k) || { pl: a[3], sh: a[4], v: ADF.map(() => 0), t: 0 };
+    ADF.forEach((_, i) => { x.v[i] += a[5 + i] * f; x.t += a[5 + i] * f; });
+    m.set(k, x);
+  }
+  return m;
+}
+const [am0, am1] = period("month"); $("a-start").value = am0; $("a-end").value = am1;
+["a-start", "a-end", "a-shop"].forEach(id => $(id).addEventListener("change", renderAds));
+function renderAds() {
+  let s = $("a-start").value || "0000-01-01", e = $("a-end").value || "9999-12-31"; if (s > e) [s, e] = [e, s];
+  const fk = $("a-shop").value;
+  const rows = (D.ads || []).filter(a => adShare(a, s, e) > 0 && (!fk || storeKey(a[3], a[4]) === fk));
+  const alloc = adAlloc(s, e, (pl, sh) => !fk || storeKey(pl, sh) === fk);
+  const tot = ADF.map((_, i) => [...alloc.values()].reduce((a, x) => a + x.v[i], 0)), T = tot.reduce((a, b) => a + b, 0);
+  const adT = tot.slice(0, 4).reduce((a, b) => a + b, 0), cpT = tot.slice(4).reduce((a, b) => a + b, 0);
+  $("a-kpis").innerHTML = [
+    ["Toplam gider", TL(T), `${fmtD(s)} – ${fmtD(e)} aralığına düşen pay`],
+    ["Reklamlar", TL(adT), ADF.slice(0, 4).map((f, i) => `${ADSHORT[i]} ${short(tot[i])}`).join(" · ")],
+    ["Kuponlar", TL(cpT), ADF.slice(4).map((f, i) => `${ADSHORT[4 + i].replace("Kupon ", "")} ${short(tot[4 + i])}`).join(" · ")],
+    ["Kayıt", N(rows.length), "Aralıkla kesişen kayıt"],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+  const sumI = i => rows => TL(rows.reduce((a, r) => a + r[5 + i], 0));
+  table("a-table", [
+    { h: "Dönem", v: r => r[1], f: r => `${fmtD(r[1])}${r[2] !== r[1] ? `<div class="muted" style="font-size:11px">– ${fmtD(r[2])} (${daysBetween(r[1], r[2])} gün)</div>` : ""}` },
+    { h: "Mağaza", v: r => storeLabel(r[3], r[4]), f: r => r[3] === "genel" ? esc(r[4]) : `<span style="display:inline-flex;gap:6px;align-items:center">${badge(r[3], 0)}${esc(r[4])}</span>` },
+    ...ADF.map((f, i) => ({ h: ADSHORT[i], num: 1, v: r => r[5 + i], f: r => r[5 + i] ? TL(r[5 + i]) : '<span class="muted">–</span>', sum: sumI(i) })),
+    { h: "Toplam", num: 1, v: r => adSum(r), f: r => `<b>${TL(adSum(r))}</b>`, sum: rows => TL(rows.reduce((a, r) => a + adSum(r), 0)) },
+    { h: "Not", v: r => r[12], f: r => `<span class="muted" style="font-size:12px">${esc(r[12] || "")}</span>` },
+    { h: "", f: r => `<span style="display:inline-flex;gap:4px"><button class="btn sm" type="button" data-edit="${r[0]}">Düzenle</button><button class="btn sm danger" type="button" data-del="${r[0]}">Sil</button></span>` },
+  ], rows, { sort: 0, dir: "desc", total: true, rerender: renderAds, empty: "Bu aralıkta reklam gideri kaydı yok. Yukarıdaki formdan ekleyin." });
+  $("a-table").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editAd(+b.dataset.edit));
+  $("a-table").querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteAd(+b.dataset.del));
+}
+resetAdForm();
+
+// =========================================================
 // sayfa geçişi
 // =========================================================
 function route() {
-  const p = (location.hash || "#ana").slice(1); const pg = ["ana", "urunler", "raporlar"].includes(p) ? p : "ana";
+  const p = (location.hash || "#ana").slice(1); const pg = ["ana", "urunler", "stok", "reklam", "raporlar"].includes(p) ? p : "ana";
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + pg));
   document.querySelectorAll("nav a").forEach(a => { if (a.dataset.p === pg) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   renderAll(); scrollTo(0, 0);
 }
 function renderAll() {
   const p = (location.hash || "#ana").slice(1);
-  if (p === "urunler") renderProducts(); else if (p === "raporlar") renderReports(); else renderHome();
+  if (p === "urunler") renderProducts(); else if (p === "stok") renderStock(); else if (p === "reklam") renderAds(); else if (p === "raporlar") renderReports(); else renderHome();
 }
 addEventListener("hashchange", route);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });

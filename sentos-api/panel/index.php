@@ -58,7 +58,7 @@ $extra = '<form method="post" style="display:inline;margin:0">'
     . '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">'
     . '<button class="btn" name="logout" value="1" style="padding:2px 8px;font-size:11px;margin:2px 4px 0 0">Çıkış</button></form>'
     . sync_dialog();
-echo str_replace(['/*__DATA__*/null', '<!--__TOPEXTRA__-->'], [$json, $extra], $tpl);
+echo str_replace(['/*__DATA__*/null', '/*__CSRF__*/""', '<!--__TOPEXTRA__-->'], [$json, json_encode(csrf_token()), $extra], $tpl);
 exit;
 
 // =====================================================================

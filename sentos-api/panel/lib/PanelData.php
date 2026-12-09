@@ -4,6 +4,23 @@ if (!defined('PANEL')) { http_response_code(404); exit; }
 /** Panel şablonunun beklediği veri yapısını veritabanından üretir (dashboard.py ile aynı biçim). */
 class PanelData
 {
+    /** Reklam gideri kalemleri (ad_expenses sütunları) — sıra şablondaki ADF ile aynı */
+    const AD_FIELDS = ['product_ads', 'influencer_ads', 'keyword_ads', 'meta_ads', 'coupon_audience', 'coupon_product', 'coupon_review'];
+    const SETTING_KEYS = ['stock'];
+
+    /** [id, başlangıç, bitiş, platform, mağaza, ...7 tutar, not] */
+    public static function ads(PDO $db)
+    {
+        $rows = [];
+        foreach ($db->query('SELECT id, start_date, end_date, platform, shop, ' . implode(', ', self::AD_FIELDS) . ', note FROM ad_expenses ORDER BY start_date DESC, id DESC')->fetchAll(PDO::FETCH_NUM) as $r) {
+            $row = [(int)$r[0], (string)$r[1], (string)$r[2], (string)$r[3], (string)$r[4]];
+            for ($i = 0; $i < count(self::AD_FIELDS); $i++) { $row[] = (float)$r[5 + $i]; }
+            $row[] = (string)$r[5 + count(self::AD_FIELDS)];
+            $rows[] = $row;
+        }
+        return $rows;
+    }
+
     public static function build(PDO $db, $days = 400)
     {
         $q = function ($sql, array $a = []) use ($db) { $st = $db->prepare($sql); $st->execute($a); return $st->fetchAll(PDO::FETCH_NUM); };
@@ -77,10 +94,14 @@ class PanelData
 
         $rng = $q('SELECT MIN(order_date), MAX(order_date) FROM orders WHERE order_date >= ?', [$since])[0];
         $last = $q('SELECT MAX(finished_at) FROM sync_log')[0][0];
+        $settings = [];
+        foreach ($q('SELECT k, v FROM panel_settings') as $r) { $settings[$r[0]] = $r[1]; }
+        $storeList = [];
+        foreach ($q('SELECT platform, name FROM platform_stores ORDER BY platform, store_id') as $r) { $storeList[] = [mb_strtolower((string)$r[0], 'UTF-8'), (string)$r[1]]; }
         return [
             'generated' => date('Y-m-d H:i'), 'lastSync' => $last, 'range' => $rng,
             'warehouses' => array_map(function ($w) { return $w[1]; }, $warehouses),
-            'products' => $products, 'shops' => $shops, 'orders' => $orders, 'lines' => $lines,
+            'products' => $products, 'shops' => $shops, 'stores' => $storeList, 'ads' => self::ads($db), 'settings' => $settings ?: new stdClass(), 'orders' => $orders, 'lines' => $lines,
         ];
     }
 }

@@ -124,9 +124,6 @@ python3 dashboard.py                                                            
 
 Ana sayfa cirosu Sentos paneliyle aynı şekilde sipariş toplamından (iptaller hariç), raporlar ürün satırı tutarlarından hesaplanır. Ozon (USD) TL ciroya katılmaz.
 
-## Sonraki iş: reklam giderleri (plan)
+## Reklam giderleri ve stok takip (yapıldı)
 
-1. **Tablo:** `ad_spend(id, date, platform, shop, brand, product_id NULL, campaign, amount, currency, note)` — gün + platform/mağaza düzeyinde, istenirse marka veya ürüne bağlanabilir.
-2. **Veri girişi:** önce CSV/Excel içe aktarma (`python3 sentos_db.py ads reklam.csv`); platform reklam raporları (Trendyol, Hepsiburada, Amazon) dışa aktarılan dosyalarla yüklenir. Kalıcı bir panelde form ile elle giriş için PHP/SQLite arka uç.
-3. **Panelde:** Raporlar'a *Reklam gideri*, *ROAS* (ciro ÷ reklam), *ACOS* (reklam ÷ ciro), *reklam sonrası kâr* sütunları; ana sayfaya günlük reklam harcaması kartı; ürün/marka/platform bazında dağılım (ürüne bağlanmayan harcama ciro payına göre paylaştırılır).
-4. **İleride:** platform komisyonu ve kargo maliyeti de eklenerek net kâr.
+PHP panelinde (`panel/`) **Reklam Giderleri** sayfası: mağaza bazında ürün / influencer / kelime / Meta reklamları ve kuponlar (hedef kitle, üründen kazan, yorum yap kazan) dönem olarak girilir (`ad_expenses` tablosu). **Raporlar**'da reklam + kupon gideri, ACOS, ROAS ve net kâr (tahmini) mağaza bazında gösterilir. **Stok Takip** sayfası Full Portiga deposu için son N gün satışına göre günlük ortalamayı ve M günlük ihtiyacı hesaplar, "Stok çek / Stok yeterli" uyarısı verir. Ayrıntılar: `panel/KURULUM.md`.

@@ -119,6 +119,28 @@ CREATE TABLE IF NOT EXISTS sync_log (
   item_count INT NULL,
   note VARCHAR(255) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS ad_expenses (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  start_date VARCHAR(10) NOT NULL,
+  end_date VARCHAR(10) NOT NULL,
+  platform VARCHAR(50) NOT NULL,
+  shop VARCHAR(255) NOT NULL,
+  product_ads DOUBLE NOT NULL DEFAULT 0,
+  influencer_ads DOUBLE NOT NULL DEFAULT 0,
+  keyword_ads DOUBLE NOT NULL DEFAULT 0,
+  meta_ads DOUBLE NOT NULL DEFAULT 0,
+  coupon_audience DOUBLE NOT NULL DEFAULT 0,
+  coupon_product DOUBLE NOT NULL DEFAULT 0,
+  coupon_review DOUBLE NOT NULL DEFAULT 0,
+  note VARCHAR(500) NULL,
+  created_at VARCHAR(19) NULL,
+  updated_at VARCHAR(19) NULL,
+  KEY ix_ad_dates (start_date, end_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS panel_settings (
+  k VARCHAR(50) NOT NULL PRIMARY KEY,
+  v VARCHAR(2000) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SQL;
 
     const SCHEMA_SQLITE = <<<'SQL'
@@ -160,6 +182,13 @@ CREATE INDEX IF NOT EXISTS ix_order_lines_sku ON order_lines(sku);
 CREATE TABLE IF NOT EXISTS sync_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, started_at TEXT, finished_at TEXT, item_count INTEGER, note TEXT
 );
+CREATE TABLE IF NOT EXISTS ad_expenses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, start_date TEXT NOT NULL, end_date TEXT NOT NULL, platform TEXT NOT NULL, shop TEXT NOT NULL,
+    product_ads REAL NOT NULL DEFAULT 0, influencer_ads REAL NOT NULL DEFAULT 0, keyword_ads REAL NOT NULL DEFAULT 0, meta_ads REAL NOT NULL DEFAULT 0,
+    coupon_audience REAL NOT NULL DEFAULT 0, coupon_product REAL NOT NULL DEFAULT 0, coupon_review REAL NOT NULL DEFAULT 0,
+    note TEXT, created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS panel_settings (k TEXT PRIMARY KEY, v TEXT);
 SQL;
 
     /** $cfg: ['driver' => 'mysql', 'host', 'port', 'name', 'user', 'pass'] veya ['driver' => 'sqlite', 'path'] */
@@ -176,7 +205,8 @@ SQL;
             ]);
             $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
             $pdo->exec("SET time_zone = '" . date('P') . "'");
-            if (!$pdo->query("SHOW TABLES LIKE 'order_lines'")->fetchColumn()) {
+            // eksik tablo varsa (ilk kurulum veya yeni sürüm) şemayı uygula; CREATE TABLE IF NOT EXISTS mevcut veriye dokunmaz
+            if (!$pdo->query("SHOW TABLES LIKE 'order_lines'")->fetchColumn() || !$pdo->query("SHOW TABLES LIKE 'panel_settings'")->fetchColumn()) {
                 foreach (array_filter(array_map('trim', explode(';', self::SCHEMA_MYSQL))) as $stmt) { $pdo->exec($stmt); }
             }
             return $pdo;

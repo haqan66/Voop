@@ -37,6 +37,28 @@ Zamanlanmış görev (cron) kullanılmaz; veriler panelin sağ üstündeki **Ver
 - İşlem sürerken pencereyi kapatmayın. Bağlantı koparsa işlem sunucuda devam eder; birkaç dakika sonra sayfayı yenileyin.
 - Çok uzun aralıklar (ör. bütün yıl) hostingin süre sınırına takılabilir; bu durumda aralığı aylara bölerek çekin.
 
+## Stok Takip
+
+Menüdeki **Stok Takip** sayfası seçilen deponun (varsayılan **Full Portiga**) stoğunun hedeflenen gün sayısını karşılayıp karşılamadığını gösterir.
+
+- **Günlük ortalama** = son *N* günde satılan adet (iptaller hariç, tüm platformlar) ÷ *N* (varsayılan 30 gün)
+- **İhtiyaç** = günlük ortalama × hedef gün (varsayılan 15 gün), yukarı yuvarlanır
+- **Stok çek**: depo stoğu ihtiyacın altında; *çekilecek adet* = ihtiyaç − depo stoğu. Diğer depoların stoğu da gösterilir, yetmiyorsa uyarı verir.
+- **Stok yeterli** / **Satış yok** durumları ayrıca listelenir. Depo, satış günü ve hedef gün sayfadan değiştirilebilir ve veritabanına kaydedilir.
+- **Çekme listesi (CSV)** ile liste Excel'e alınabilir.
+
+## Reklam giderleri
+
+**Reklam Giderleri** sayfasından mağaza bazında (Trendyol, Hepsiburada…) şu kalemler girilir: ürün reklamları, influencer reklamları, kelime reklamları, Meta reklamları, kuponlar (hedef kitle, üründen kazan, yorum yap kazan). Kayıt günlük, haftalık veya aylık bir dönem için girilebilir; düzenlenebilir ve silinebilir.
+
+**Raporlar** sayfasında seçili tarih aralığı için *Reklam + kupon gideri*, *ACOS* (reklam ÷ ciro), *ROAS* (ciro ÷ reklam) ve *Net kâr (tahmini)* (brüt kâr − reklam ve kupon) gösterilir; ayrıca mağaza bazlı bir tablo vardır. Birden fazla güne yayılan kayıtlar, seçilen aralığa düşen gün oranında dağıtılır.
+
+Bu veriler yalnızca panelin kendi veritabanına (`ad_expenses`, `panel_settings` tabloları) yazılır; Sentos'a hiçbir şey gönderilmez. Tablolar panelin ilk açılışında otomatik oluşturulur.
+
+## Güncelleme (mevcut kuruluma)
+
+`panel-guncelleme.zip` içindeki dosyaları mevcut `panel` klasörünün üzerine yükleyin. Pakette `config.php` ve `storage` yoktur; ayarlarınız ve resimler korunur. Yeni tablolar panel açılınca kendiliğinden oluşur.
+
 ## Güvenlik
 
 - Panel şifreyle korunur; 3 hatalı denemeden sonra her deneme yavaşlatılır. Oturum 12 saat hareketsizlikte kapanır.
@@ -50,8 +72,9 @@ Zamanlanmış görev (cron) kullanılmaz; veriler panelin sağ üstündeki **Ver
 
 | Dosya | Görev |
 |---|---|
-| `index.php` | Giriş ekranı ve panel (Ana Sayfa, Ürünler, Raporlar) |
+| `index.php` | Giriş ekranı ve panel (Ana Sayfa, Ürünler, Stok Takip, Reklam Giderleri, Raporlar) |
 | `sync.php` | Paneldeki **Veri çek** düğmesinin arka ucu |
+| `api.php` | Reklam gideri kaydet/sil ve panel ayarları (yalnızca panelin kendi veritabanına yazar) |
 | `img.php` | Ürün resimlerini yalnızca giriş yapmış kullanıcıya sunar |
 | `lib/SentosClient.php` | Yalnızca-GET Sentos istemcisi |
 | `lib/Sync.php` | Sentos → veritabanı aktarımı |
