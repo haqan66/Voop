@@ -11,6 +11,7 @@ Kullanım:
     export SENTOS_API_KEY="..."      # Sentos paneli > Hesabım > API Bilgileri > API Anahtar
     export SENTOS_API_SECRET="..."   # API Şifre
     python3 sentos_db.py products    # ürünleri (stok, platform, ilk resim) çeker
+    python3 sentos_db.py orders 2026-11-01 2026-12-08   # tarih aralığındaki siparişleri çeker
 
 İsteğe bağlı: SENTOS_DB (varsayılan: data/sentos.db), SENTOS_IMAGE_DIR (varsayılan: data/images)
 Bilgiler ortam değişkeni yerine `config.local.json` dosyasından da okunabilir
@@ -140,6 +141,61 @@ CREATE TABLE IF NOT EXISTS product_platform_prices (
     sale_price REAL,
     PRIMARY KEY (product_id, platform)
 );
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,            -- Sentos sipariş ID
+    order_id TEXT,                     -- platform sipariş no
+    order_code TEXT,
+    package_code TEXT,
+    status INTEGER,                    -- 1 Onay Bekliyor, 2 Onaylandı, 3 Tedarik, 4 Hazırlanıyor, 5 Kargoda, 6 İptal, 99 Teslim
+    source TEXT,                       -- platform (Trendyol, Hepsiburada, ...)
+    shop TEXT,                         -- mağaza
+    shop_id INTEGER,
+    order_date TEXT,
+    total REAL,
+    shipping_total REAL,
+    currency TEXT,
+    customer_name TEXT,                -- adı soyadı
+    city TEXT,
+    district TEXT,
+    cargo_provider TEXT,
+    cargo_number TEXT,
+    has_invoice TEXT,
+    invoice_number TEXT,
+    payment_method TEXT,
+    payment_status TEXT,
+    created_at TEXT,
+    synced_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_orders_date ON orders(order_date);
+CREATE TABLE IF NOT EXISTS order_lines (
+    order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    line_no INTEGER NOT NULL,
+    product_id INTEGER,                -- products.id (SKU/barkod eşleşmesi; yoksa NULL)
+    sku TEXT,
+    barcode TEXT,
+    name TEXT,
+    quantity REAL,
+    list_price REAL,
+    price REAL,
+    discount REAL,
+    amount REAL,                       -- satır tutarı (indirim sonrası, KDV dahil)
+    currency TEXT,
+    vat_rate REAL,
+    status TEXT,                       -- accepted / rejected ...
+    PRIMARY KEY (order_id, line_no)
+);
+CREATE INDEX IF NOT EXISTS ix_order_lines_sku ON order_lines(sku);
+DROP VIEW IF EXISTS v_orders;
+CREATE VIEW v_orders AS
+SELECT o.id, o.order_date, o.source, o.shop, o.order_id, o.customer_name,
+       CASE o.status WHEN 1 THEN 'Onay Bekliyor' WHEN 2 THEN 'Onaylandı' WHEN 3 THEN 'Tedarik Sürecinde'
+            WHEN 4 THEN 'Hazırlanıyor' WHEN 5 THEN 'Kargoya Verildi' WHEN 6 THEN 'İptal Edildi'
+            WHEN 99 THEN 'Teslim Edildi' ELSE o.status END AS status,
+       o.total, o.shipping_total, o.currency,
+       (SELECT SUM(quantity) FROM order_lines l WHERE l.order_id = o.id) AS item_count,
+       (SELECT group_concat(CAST(quantity AS INTEGER) || ' x ' || COALESCE(sku, '') || ' ' || name, ' | ')
+          FROM order_lines l WHERE l.order_id = o.id) AS items
+FROM orders o;
 CREATE TABLE IF NOT EXISTS sync_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     kind TEXT, started_at TEXT, finished_at TEXT, item_count INTEGER, note TEXT
@@ -255,6 +311,44 @@ def sync_products(api, db, image_dir, with_images=True):
     return len(products)
 
 
+def sync_orders(api, db, start, end):
+    """start/end: 'YYYY-MM-DD' (dahil). Sipariş tarihine göre çeker."""
+    started = datetime.now().isoformat(timespec="seconds")
+    by_sku = {r[0]: r[1] for r in db.execute("SELECT sku, id FROM products WHERE sku <> ''")}
+    by_bc = {r[0]: r[1] for r in db.execute("SELECT barcode, id FROM products WHERE barcode <> ''")}
+    n = 0
+    for o in api.pages("/orders", start_date=f"{start} 00:00:00", end_date=f"{end} 23:59:59",
+                       orderby_field="id", orderby_direction="ASC"):
+        lines = o.get("lines") or []
+        cur = (lines[0].get("currency") if lines else None) or "TL"
+        addr = o.get("shipment_address") or o.get("invoice_address") or {}
+        db.execute("""INSERT OR REPLACE INTO orders(id, order_id, order_code, package_code, status, source, shop, shop_id,
+                        order_date, total, shipping_total, currency, customer_name, city, district, cargo_provider,
+                        cargo_number, has_invoice, invoice_number, payment_method, payment_status, created_at, synced_at)
+                      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   (o["id"], o.get("order_id"), o.get("order_code"), o.get("package_code"), o.get("status"),
+                    o.get("source"), o.get("shop"), o.get("shop_id"), o.get("order_date"), money(o.get("total")),
+                    money(o.get("shipping_total")), cur, ((o.get("customer") or {}).get("name") or "").strip(),
+                    addr.get("city"), addr.get("district"), o.get("cargo_provider"), o.get("cargo_number"),
+                    o.get("has_invoice"), o.get("invoice_number"), o.get("payment_method"), o.get("payment_status"),
+                    o.get("created_at"), started))
+        db.execute("DELETE FROM order_lines WHERE order_id = ?", (o["id"],))
+        db.executemany("""INSERT INTO order_lines(order_id, line_no, product_id, sku, barcode, name, quantity, list_price,
+                            price, discount, amount, currency, vat_rate, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                       [(o["id"], i, by_sku.get((l.get("sku") or "").strip()) or by_bc.get((l.get("barcode") or "").strip()),
+                         l.get("sku"), l.get("barcode"), (l.get("name") or "").strip(), money(l.get("quantity")),
+                         money(l.get("list_price")), money(l.get("price")), money(l.get("discount")),
+                         money(l.get("amount")), l.get("currency"), money(l.get("vat_rate")), l.get("status"))
+                        for i, l in enumerate(lines, 1)])
+        n += 1
+        if n % 100 == 0:
+            db.commit(); print(f"  {n} sipariş", flush=True)
+    db.execute("INSERT INTO sync_log(kind, started_at, finished_at, item_count, note) VALUES ('orders', ?, ?, ?, ?)",
+               (started, datetime.now().isoformat(timespec="seconds"), n, f"{start}..{end}"))
+    db.commit()
+    return n
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "products"
     cfg = load_config()
@@ -263,8 +357,13 @@ def main():
     if cmd == "products":
         n = sync_products(api, db, cfg["image_dir"], with_images="--no-images" not in sys.argv)
         print(f"Tamam: {n} ürün -> {cfg['db']}")
+    elif cmd == "orders":
+        if len(sys.argv) < 4:
+            raise SystemExit("Kullanım: sentos_db.py orders BAŞLANGIÇ BİTİŞ   (örn. 2026-11-01 2026-12-08)")
+        n = sync_orders(api, db, sys.argv[2], sys.argv[3])
+        print(f"Tamam: {n} sipariş ({sys.argv[2]} – {sys.argv[3]}) -> {cfg['db']}")
     else:
-        raise SystemExit(f"Bilinmeyen komut: {cmd} (kullanılabilir: products)")
+        raise SystemExit(f"Bilinmeyen komut: {cmd} (kullanılabilir: products, orders)")
 
 
 if __name__ == "__main__":

@@ -73,6 +73,7 @@ export SENTOS_API_URL="https://firma.sentos.com.tr/api"
 export SENTOS_API_KEY="..."      # Hesabım > API Bilgileri > API Anahtar
 export SENTOS_API_SECRET="..."   # API Şifre
 python3 sentos_db.py products    # tüm ürünler + depo stokları + platform entegrasyonları + ilk resim
+python3 sentos_db.py orders 2026-11-01 2026-12-08   # tarih aralığındaki siparişler (sipariş tarihine göre)
 ```
 
 Ortam değişkeni yerine `config.local.json` da kullanılabilir (git'e eklenmez):
@@ -86,5 +87,8 @@ Ortam değişkeni yerine `config.local.json` da kullanılabilir (git'e eklenmez)
 | `product_stocks` | depo bazlı stok |
 | `product_platforms` | ürünün entegre olduğu platform + mağaza, aktif mi |
 | `product_platform_prices` | platform bazlı liste/satış fiyatı |
+| `orders` | sipariş: platform, mağaza, tarih, durum, tutar, kargo, müşteri adı soyadı, il/ilçe (telefon, TC ve açık adres alınmaz) |
+| `order_lines` | siparişteki ürünler: kod, barkod, ad, adet, fiyat, indirim, tutar, durum (`product_id` ile ürüne bağlı) |
+| `v_orders` | sipariş başına tek satır özet (ürünler metin olarak) |
 | `warehouses`, `categories`, `platform_stores` | sözlük tabloları |
 | `v_products` | panel görünümüne benzer tek satırlık özet (stoklar ve platformlar metin olarak) |
