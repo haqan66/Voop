@@ -64,6 +64,18 @@ Kaynak: https://api.sentos.com.tr/docs (OpenAPI 3.0, sürüm 1.5.2). Tam şartna
 - `GET|POST /sales-channels` · `PUT /sales-channels/{id}`
 - `GET /claims` (tarih, sipariş, `platform`, `shop_id` filtreleri) · `GET /claims/{id}`
 
+## Kendi bilgisayarınızda çalıştırma (Windows)
+
+1. **Python kurun:** https://www.python.org/downloads/ → kurulumda **“Add python.exe to PATH”** kutusunu işaretleyin.
+2. **Kodu indirin:** GitHub'da bu dalı ZIP olarak indirip bir klasöre çıkarın, `sentos-api` klasörünü açın.
+3. **API bilgilerini girin:** `config.example.json` dosyasını kopyalayıp adını `config.local.json` yapın, Not Defteri ile açıp Sentos paneli > Hesabım > API Bilgileri'ndeki değerleri yazın.
+4. **(İsteğe bağlı) Küçük resimler için:** Komut İstemi'nde `py -m pip install pillow`
+5. **İlk kurulum (geçmiş siparişler):** klasörde adres çubuğuna `cmd` yazıp Enter, sonra:
+   `py sentos_db.py products` ve `py sentos_db.py orders 2026-11-01 2026-12-09`
+6. **Her gün:** `guncelle.bat` dosyasına çift tıklayın → ürünler + son 14 günün siparişleri çekilir, panel (`data\panel.html`) oluşturulup tarayıcıda açılır.
+
+macOS / Linux: `python3 sentos_db.py guncelle` ve `data/panel.html` dosyasını açın.
+
 ## Yerel veritabanı (`sentos_db.py`)
 
 Sentos'tan **yalnızca okuma (GET)** ile veri çekip SQLite veritabanına yazar. Sentos'a hiçbir veri göndermez, güncellemez veya silmez.

@@ -99,7 +99,7 @@ def build(db_path, image_dir):
 
 def main():
     out = os.path.join(HERE, "data", "panel.html")
-    if "--out" in sys.argv:
+    if "--out" in sys.argv and sys.argv[0].endswith("dashboard.py"):
         out = sys.argv[sys.argv.index("--out") + 1]
     db_path = os.environ.get("SENTOS_DB") or os.path.join(HERE, "data", "sentos.db")
     image_dir = os.environ.get("SENTOS_IMAGE_DIR") or os.path.join(HERE, "data", "images")

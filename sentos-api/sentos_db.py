@@ -12,6 +12,7 @@ Kullanım:
     export SENTOS_API_SECRET="..."   # API Şifre
     python3 sentos_db.py products    # ürünleri (stok, platform, ilk resim) çeker
     python3 sentos_db.py orders 2026-11-01 2026-12-08   # tarih aralığındaki siparişleri çeker
+    python3 sentos_db.py guncelle    # ürünler + son 14 günün siparişleri + panel (data/panel.html)
 
 İsteğe bağlı: SENTOS_DB (varsayılan: data/sentos.db), SENTOS_IMAGE_DIR (varsayılan: data/images)
 Bilgiler ortam değişkeni yerine `config.local.json` dosyasından da okunabilir
@@ -357,13 +358,23 @@ def main():
     if cmd == "products":
         n = sync_products(api, db, cfg["image_dir"], with_images="--no-images" not in sys.argv)
         print(f"Tamam: {n} ürün -> {cfg['db']}")
+    elif cmd in ("update", "guncelle"):
+        # ürünler + son N günün siparişleri (durum değişiklikleri için) + panel
+        from datetime import date, timedelta
+        days = int(sys.argv[2]) if len(sys.argv) > 2 else 14
+        start, end = (date.today() - timedelta(days=days)).isoformat(), date.today().isoformat()
+        print("Ürünler çekiliyor…"); sync_products(api, db, cfg["image_dir"])
+        print(f"Siparişler çekiliyor ({start} – {end})…"); n = sync_orders(api, db, start, end)
+        print(f"{n} sipariş güncellendi.")
+        import dashboard
+        dashboard.main()
     elif cmd == "orders":
         if len(sys.argv) < 4:
             raise SystemExit("Kullanım: sentos_db.py orders BAŞLANGIÇ BİTİŞ   (örn. 2026-11-01 2026-12-08)")
         n = sync_orders(api, db, sys.argv[2], sys.argv[3])
         print(f"Tamam: {n} sipariş ({sys.argv[2]} – {sys.argv[3]}) -> {cfg['db']}")
     else:
-        raise SystemExit(f"Bilinmeyen komut: {cmd} (kullanılabilir: products, orders)")
+        raise SystemExit(f"Bilinmeyen komut: {cmd} (kullanılabilir: products, orders, guncelle)")
 
 
 if __name__ == "__main__":
