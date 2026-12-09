@@ -53,6 +53,13 @@ Menüdeki **Stok Takip** sayfası seçilen deponun (varsayılan **Full Portiga**
 
 Bu veriler yalnızca panelin kendi veritabanına (`ad_expenses`, `panel_settings` tabloları) yazılır; Sentos'a hiçbir şey gönderilmez. Tablolar panelin ilk açılışında otomatik oluşturulur.
 
+## Satış raporları (Raporlar menüsü)
+
+- **Platform bazlı satış**: satırlar gün/hafta/ay, sütunlar *Tüm satıcılar toplam* (ciro, adet, ortalama birim fiyat) ve her platform için ciro, adet, % ciro payı. Marka filtresi vardır.
+- **Marka bazlı satış**: seçilen markanın satıldığı mağazalar sütun olarak gelir (ör. Zaroza Trendyol, Mossi Trendyol, Hepsiburada…). İleride başka API'lerden bağlanacak satıcılar da burada ek sütun olarak eşleştirilecektir.
+- **Ürün bazlı satış**: ürün başına son 3 gün, son 7 gün, aylar (çeyrek grupları) ve mağaza bazında yıl toplamı satış adetleri. Ürüne tıklayınca aylık satış grafiği (adet çubukları + ortalama satış fiyatı çizgisi) açılır.
+- Tüm tablolar başlığa tıklanarak sıralanır ve **Excel'e aktar (CSV)** ile indirilir. İptaller hariç, ciro KDV dahildir; Ozon (USD) satışları TL toplamına katılmaz.
+
 ## Güncelleme (mevcut kuruluma)
 
 `panel-guncelleme.zip` içindeki dosyaları mevcut `panel` klasörünün üzerine yükleyin. Pakette `config.php` ve `storage` yoktur; ayarlarınız ve resimler korunur. Yeni tablolar panel açılınca kendiliğinden oluşur.

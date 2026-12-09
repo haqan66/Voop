@@ -155,6 +155,23 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 .hb-v .muted { font-weight: 400; font-size: 12px; }
 .hb-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--s1-soft); position: relative; }
 .hb-bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--s1); }
+.gt th.gh { text-align: center; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text); border-left: 2px solid var(--surface); height: 34px; white-space: nowrap; }
+.gt thead tr:nth-child(2) th { top: 34px; }
+.gt th.gh.g-tot { background: var(--accent-soft); }
+.gt th.gh.g-0 { background: rgba(26,160,83,.12); }
+.gt th.gh.g-1 { background: rgba(241,106,27,.10); }
+.gt th.gh .pl { min-width: 22px; height: 18px; font-size: 10px; vertical-align: middle; }
+.gt td.stick, .gt th.stick { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
+.gt thead th.stick { z-index: 3; background: var(--surface-2); }
+.gt tfoot td.stick { background: var(--surface-2); }
+.gt td.pname { min-width: 260px; max-width: 360px; }
+.gt td.pname b { font-size: 12.5px; }
+#pu-table td, #pu-table th { padding: 6px 8px; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.sidebar .sub-nav:not(.show) { display: none; }
+#rapor-toggle .right-icon { transition: transform .2s; }
+#rapor-toggle[aria-expanded="true"] .right-icon { transform: rotate(90deg); }
 .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
 .fgrid label, .fl { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
 .fgrid input, .fgrid select, .fl input, .fl select { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; min-width: 0; width: 100%; }
@@ -187,7 +204,14 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
         <li class="nav-item"><a class="nav-link" href="#urunler" data-p="urunler"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9" fill="currentColor"/><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v1A1.5 1.5 0 0 1 20.5 8h-17A1.5 1.5 0 0 1 2 6.5v-1ZM9 11.75c0-.41.34-.75.75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z" fill="currentColor"/></svg></i><span class="item-name">Ürünler</span></a></li>
         <li class="nav-item"><a class="nav-link" href="#stok" data-p="stok"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M3 8.5 12 4l9 4.5v9.3a1.2 1.2 0 0 1-.66 1.07L12 23l-8.34-4.13A1.2 1.2 0 0 1 3 17.8V8.5Z" fill="currentColor"/><path d="M12 13 3 8.5 12 4l9 4.5L12 13Zm-.75 1.3v8.2a.75.75 0 0 0 1.5 0v-8.2a.75.75 0 0 0-1.5 0Z" fill="currentColor"/></svg></i><span class="item-name">Stok Takip</span></a></li>
         <li class="nav-item"><a class="nav-link" href="#reklam" data-p="reklam"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M3 9.5A2.5 2.5 0 0 1 5.5 7H9l7-4v18l-7-4H5.5A2.5 2.5 0 0 1 3 14.5v-5Z" fill="currentColor"/><path d="M18.5 9.2a.75.75 0 0 1 1.04-.2 3.6 3.6 0 0 1 0 6 .75.75 0 0 1-.84-1.24 2.1 2.1 0 0 0 0-3.52.75.75 0 0 1-.2-1.04ZM7 17.5h2.4l.9 3.6a1 1 0 0 1-.97 1.24H8.2a1 1 0 0 1-.97-.76L6.3 18.5" fill="currentColor"/></svg></i><span class="item-name">Reklam Giderleri</span></a></li>
-        <li class="nav-item"><a class="nav-link" href="#raporlar" data-p="raporlar"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81v8.37C2 19.83 4.17 22 7.81 22h8.37c3.64 0 5.81-2.17 5.81-5.81V7.81C22 4.17 19.83 2 16.19 2Z" fill="currentColor"/><path d="M7.33 18.13a.75.75 0 0 1-.75-.75v-2.07a.75.75 0 0 1 1.5 0v2.07c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75v-6.41a.75.75 0 0 1 1.5 0v6.41c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75V6.62a.75.75 0 0 1 1.5 0v10.76c0 .42-.33.75-.75.75Z" fill="currentColor"/></svg></i><span class="item-name">Raporlar</span></a></li>
+        <li class="nav-item"><a class="nav-link" id="rapor-toggle" role="button" aria-expanded="true"><i class="icon"><svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-20"><path opacity="0.4" d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81v8.37C2 19.83 4.17 22 7.81 22h8.37c3.64 0 5.81-2.17 5.81-5.81V7.81C22 4.17 19.83 2 16.19 2Z" fill="currentColor"/><path d="M7.33 18.13a.75.75 0 0 1-.75-.75v-2.07a.75.75 0 0 1 1.5 0v2.07c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75v-6.41a.75.75 0 0 1 1.5 0v6.41c0 .42-.34.75-.75.75Zm4.67 0a.75.75 0 0 1-.75-.75V6.62a.75.75 0 0 1 1.5 0v10.76c0 .42-.33.75-.75.75Z" fill="currentColor"/></svg></i><span class="item-name">Raporlar</span><i class="right-icon"><svg class="icon-18" xmlns="http://www.w3.org/2000/svg" width="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></i></a>
+          <ul class="sub-nav collapse show" id="rapor-menu">
+            <li class="nav-item"><a class="nav-link" href="#raporlar" data-p="raporlar"><i class="icon"><svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"><g><circle cx="12" cy="12" r="8" fill="currentColor"></circle></g></svg></i><i class="sidenav-mini-icon">G</i><span class="item-name">Genel rapor</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#satis-platform" data-p="satis-platform"><i class="icon"><svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"><g><circle cx="12" cy="12" r="8" fill="currentColor"></circle></g></svg></i><i class="sidenav-mini-icon">P</i><span class="item-name">Platform bazlı satış</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#satis-marka" data-p="satis-marka"><i class="icon"><svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"><g><circle cx="12" cy="12" r="8" fill="currentColor"></circle></g></svg></i><i class="sidenav-mini-icon">M</i><span class="item-name">Marka bazlı satış</span></a></li>
+            <li class="nav-item"><a class="nav-link" href="#satis-urun" data-p="satis-urun"><i class="icon"><svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"><g><circle cx="12" cy="12" r="8" fill="currentColor"></circle></g></svg></i><i class="sidenav-mini-icon">Ü</i><span class="item-name">Ürün bazlı satış</span></a></li>
+          </ul>
+        </li>
       </ul>
     </div>
   </div>
@@ -315,6 +339,33 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
     </div>
   </section>
 
+  <!-- PLATFORM / MARKA BAZLI SATIŞ -->
+  <section class="page" id="p-satis-platform"></section>
+  <section class="page" id="p-satis-marka"></section>
+
+  <!-- ÜRÜN BAZLI SATIŞ -->
+  <section class="page" id="p-satis-urun">
+    <div class="filters">
+      <label>Yıl <select id="pu-year"></select></label>
+      <label>Mağaza <select id="pu-shop"><option value="">Tüm mağazalar</option></select></label>
+      <label>Marka <select id="pu-brand"><option value="">Tüm markalar</option></select></label>
+      <label class="grow">Ürün <input type="search" id="pu-q" placeholder="Ürün adı, kod veya barkod"></label>
+      <label style="flex-direction:row;align-items:center;gap:6px;align-self:center"><input type="checkbox" id="pu-all"> Satışı olmayanlar da</label>
+      <button class="btn" id="pu-csv" type="button" style="margin-left:auto">Excel'e aktar (CSV)</button>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2 id="pu-ctitle">Aylık satış</h2>
+        <span class="seg"><input class="search" id="pu-prod" list="pu-prod-list" placeholder="Grafik için ürün seçin (boş = tümü)" style="width:340px"><datalist id="pu-prod-list"></datalist><button class="btn" id="pu-prod-clear" type="button">Tümü</button></span></div>
+      <div class="chart" id="pu-chart"></div>
+      <div class="legend" id="pu-legend"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Ürün bazlı satış adetleri</h2><span class="muted" style="font-size:12px" id="pu-count"></span></div>
+      <div class="tbl-wrap" id="pu-table" style="max-height:75vh"></div>
+      <p class="note" style="margin:10px 2px 0">İptaller hariç satılan adetler. Ürün adına tıklayınca grafik o ürünü gösterir. “–” = bu ay için panelde henüz veri yok (veri başlangıcı: <span id="pu-dmin"></span>).</p>
+    </div>
+  </section>
+
   <!-- STOK TAKİP -->
   <section class="page" id="p-stok">
     <div class="filters">
@@ -423,7 +474,7 @@ function period(q) {
   if (q === "month") return [TODAY.slice(0, 8) + "01", TODAY];
   if (q === "lastmonth") { const s = new Date(t.getFullYear(), t.getMonth() - 1, 1), e = new Date(t.getFullYear(), t.getMonth(), 0); return [iso(s), iso(e)]; }
   if (q === "year") return [TODAY.slice(0, 4) + "-01-01", TODAY];
-  if (q === "30") return [addDays(TODAY, -29), TODAY];
+  if (/^\d+$/.test(q)) return [addDays(TODAY, -(+q - 1)), TODAY];
   return [dMin, dMax > TODAY ? dMax : TODAY];
 }
 const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5) + 1;
@@ -841,6 +892,242 @@ $("r-csv").onclick = () => {
 };
 
 // =========================================================
+// SATIŞ RAPORLARI — platform / marka (mağaza) / ürün bazlı
+// =========================================================
+const prodLabel = i => `${P[i].sku} — ${P[i].name}`;
+const labelToPi = new Map(P.map((p, i) => [prodLabel(i), i]));
+function fillShopSelect(sel, withPlat = true) {
+  const byPlat = {};
+  SH.forEach((s, i) => (byPlat[s[0]] ||= []).push(i));
+  for (const p of platforms) {
+    if (!byPlat[p]) continue;
+    const g = document.createElement("optgroup"); g.label = pm(p).l;
+    if (withPlat) g.appendChild(new Option(`Tüm ${pm(p).l}`, "p:" + p));
+    byPlat[p].sort((a, b) => SH[a][1].localeCompare(SH[b][1], "tr")).forEach(i => g.appendChild(new Option(SH[i][1], "s:" + i)));
+    sel.appendChild(g);
+  }
+}
+const shopMatch = (v, oi) => !v || (v.startsWith("p:") ? oPlat[oi] === v.slice(2) : O[oi][1] === +v.slice(2));
+const shopTitle = i => `${SH[i][1]} - ${pm(SH[i][0]).l}`;
+// gruplu başlıklı tablo (iki satır başlık)
+const gState = {}, gLast = {};
+function gtable(el, groups, rows, opt = {}) {
+  const host = $(el), cols = groups.flatMap(g => g.cols);
+  const st = gState[el] || (gState[el] = { k: opt.sort || null, dir: opt.dir || "desc" });
+  gLast[el] = { groups, rows: [], name: opt.name || el };
+  if (!rows.length) { host.innerHTML = `<div class="empty">${opt.empty || "Bu filtrelerde veri yok."}</div>`; return rows; }
+  if (opt.sortable !== false && st.k) { const c = cols.find(c => c.k === st.k); if (c && c.v) rows = rows.slice().sort((a, b) => { let x = c.v(a), y = c.v(b); if (x == null) x = -Infinity; if (y == null) y = -Infinity; const r = typeof x === "string" ? x.localeCompare(y, "tr") : x - y; return st.dir === "asc" ? r : -r; }); }
+  gLast[el].rows = rows;
+  let h = '<table class="gt"><thead><tr>' + groups.map(g => `<th colspan="${g.cols.length}" class="gh ${g.cls || ""}">${g.h || ""}</th>`).join("") + "</tr><tr>" +
+    cols.map(c => `<th class="${c.num ? "num" : ""} ${c.cls || ""}" data-k="${c.k || ""}" ${c.k && st.k === c.k ? `data-dir="${st.dir}"` : ""} ${c.k && opt.sortable !== false ? "" : 'style="cursor:default"'}>${c.h}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of rows) h += "<tr>" + cols.map(c => { const bg = c.bg ? c.bg(r) : ""; return `<td class="${c.num ? "num" : ""} ${c.cls || ""}"${bg ? ` style="background:${bg}"` : ""}>${c.f ? c.f(r) : esc(c.v(r))}</td>`; }).join("") + "</tr>";
+  h += "</tbody>";
+  if (opt.total) h += "<tfoot><tr>" + cols.map((c, i) => `<td class="${c.num ? "num" : ""} ${c.cls || ""}">${i === 0 ? "Toplam" : c.sum ? c.sum(rows) : ""}</td>`).join("") + "</tr></tfoot>";
+  host.innerHTML = h + "</table>";
+  host.querySelectorAll("thead tr:last-child th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k, c = cols.find(c => c.k === k); if (!k || !c || !c.v || opt.sortable === false) return;
+    if (st.k === k) st.dir = st.dir === "desc" ? "asc" : "desc"; else { st.k = k; st.dir = c.num ? "desc" : "asc"; }
+    opt.rerender && opt.rerender();
+  });
+  return rows;
+}
+function gtableCsv(el, file) {
+  const t = gLast[el]; if (!t || !t.rows.length) return;
+  const strip = h => String(h).replace(/<[^>]*>/g, "").trim();
+  const head = [], fns = [];
+  t.groups.forEach(g => g.cols.forEach(c => { if (!c.v && !c.x) return; head.push(strip((g.h ? g.h + " " : "") + c.h)); fns.push(c.x || c.v); }));
+  const val = v => typeof v === "number" ? (isFinite(v) ? String(Math.round(v * 100) / 100).replace(".", ",") : "") : (v ?? "");
+  const csv = "﻿" + [head, ...t.rows.map(r => fns.map(f => val(f(r))))].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = file + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const bucketOf = (d, gran) => gran === "day" ? d : gran === "month" ? d.slice(0, 7) : addDays(d, -((new Date(d + "T00:00:00").getDay() + 6) % 7));
+const bucketLabel = (k, gran) => gran === "day" ? `${fmtD(k)} <span class="muted">${["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"][new Date(k + "T00:00:00").getDay()]}</span>` : gran === "month" ? `${AY[+k.slice(5) - 1]} ${k.slice(0, 4)}` : `${fmtD(k).slice(0, 5)} – ${fmtD(addDays(k, 6)).slice(0, 5)}`;
+const shade = (x, max) => x > 0 ? `rgba(26,160,83,${(0.06 + 0.32 * Math.min(1, x / (max || 1))).toFixed(3)})` : "";
+
+// ---- platform bazlı / marka bazlı (satır: gün/hafta/ay, sütun: platform ya da mağaza)
+const PER_OPTS = [["7", "Son 7 gün"], ["14", "Son 14 gün"], ["30", "Son 30 gün"], ["week", "Bu hafta"], ["month", "Bu ay"], ["lastmonth", "Geçen ay"], ["year", "Bu yıl"], ["all", "Tüm veri"], ["custom", "Özel tarih"]];
+function matrixPage(id, mode, P0) {   // P0: sp | sm
+  $("p-" + id).innerHTML = `
+    <div class="filters">
+      <label>Dönem <select id="${P0}-per">${PER_OPTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+      <label>Başlangıç <input type="date" id="${P0}-start"></label>
+      <label>Bitiş <input type="date" id="${P0}-end"></label>
+      <label>Gruplama <select id="${P0}-gran"><option value="day">Günlük</option><option value="week">Haftalık</option><option value="month">Aylık</option></select></label>
+      <label>Marka <select id="${P0}-brand">${mode === "platform" ? '<option value="">Tüm markalar</option>' : ""}</select></label>
+      ${mode === "platform" ? "" : `<label>Platform <select id="${P0}-plat"><option value="">Tüm platformlar</option></select></label>`}
+      <button class="btn" id="${P0}-csv" type="button" style="margin-left:auto">Excel'e aktar (CSV)</button>
+    </div>
+    <div class="kpis" id="${P0}-kpis"></div>
+    <div class="card"><div class="card-h"><h2 id="${P0}-title"></h2><span class="muted" style="font-size:12px" id="${P0}-note"></span></div><div class="tbl-wrap" id="${P0}-table" style="max-height:none"></div></div>
+    <div class="grid2"><div class="card"><div class="card-h"><h2>Ciro payı</h2></div><div id="${P0}-share"></div></div>
+    <div class="card"><div class="card-h"><h2>Adet payı</h2></div><div id="${P0}-qshare"></div></div></div>`;
+  // markalar: ciroya göre sıralı
+  const bAll = new Map(); for (const l of L) if (!l[4]) bAll.set(P[l[1]].brand, (bAll.get(P[l[1]].brand) || 0) + l[3]);
+  [...brands].sort((a, b) => (bAll.get(b) || 0) - (bAll.get(a) || 0)).forEach(b => $(P0 + "-brand").add(new Option(b, b)));
+  if (mode !== "platform") platforms.forEach(p => $(P0 + "-plat").add(new Option(pm(p).l, p)));
+  $(P0 + "-per").value = "7"; $(P0 + "-gran").value = "day";
+  const setPer = () => { if ($(P0 + "-per").value === "custom") return; const [s, e] = period($(P0 + "-per").value); $(P0 + "-start").value = s; $(P0 + "-end").value = e; };
+  setPer();
+  const rr = () => renderMatrix(P0, mode);
+  $(P0 + "-per").addEventListener("change", () => { setPer(); const v = $(P0 + "-per").value; $(P0 + "-gran").value = ["year", "all"].includes(v) ? "month" : ["month", "lastmonth", "30"].includes(v) ? "day" : $(P0 + "-gran").value; rr(); });
+  [P0 + "-start", P0 + "-end"].forEach(x => $(x).addEventListener("change", () => { $(P0 + "-per").value = "custom"; rr(); }));
+  [P0 + "-gran", P0 + "-brand", P0 + "-plat"].forEach(x => $(x) && $(x).addEventListener("change", rr));
+  $(P0 + "-csv").onclick = () => gtableCsv(P0 + "-table", `${mode}-bazli-satis_${$(P0 + "-start").value}_${$(P0 + "-end").value}`);
+}
+function renderMatrix(P0, mode) {
+  let s = $(P0 + "-start").value || dMin, e = $(P0 + "-end").value || TODAY; if (s > e) [s, e] = [e, s];
+  const gran = $(P0 + "-gran").value, fb = $(P0 + "-brand").value, fpl = mode === "platform" ? "" : $(P0 + "-plat").value;
+  const keyOf = oi => mode === "platform" ? oPlat[oi] : O[oi][1];
+  const buckets = []; { let last = null; for (let d = s; d <= e && buckets.length < 1000; d = addDays(d, 1)) { const b = bucketOf(d, gran); if (b !== last) { buckets.push(b); last = b; } } }
+  const cell = new Map(buckets.map(b => [b, { a: 0, q: 0, tlq: 0, by: new Map() }])), colT = new Map(), T = { a: 0, q: 0, tlq: 0, usd: 0, orders: new Set() };
+  for (const l of L) {
+    if (l[4]) continue; const oi = l[0], d = oDay[oi]; if (d < s || d > e) continue;
+    const p = P[l[1]]; if (fb && p.brand !== fb) continue; if (fpl && oPlat[oi] !== fpl) continue;
+    const k = keyOf(oi), row = cell.get(bucketOf(d, gran)); if (!row) continue;
+    const c = row.by.get(k) || { a: 0, usd: 0, q: 0 }, ct = colT.get(k) || { a: 0, usd: 0, q: 0 };
+    c.q += l[2]; ct.q += l[2]; row.q += l[2]; T.q += l[2]; T.orders.add(oi);
+    if (l[5]) { c.a += l[3]; ct.a += l[3]; row.a += l[3]; row.tlq += l[2]; T.a += l[3]; T.tlq += l[2]; } else { c.usd += l[3]; ct.usd += l[3]; T.usd += l[3]; }
+    row.by.set(k, c); colT.set(k, ct);
+  }
+  const keys = [...colT.keys()].sort((a, b) => (colT.get(b).a + colT.get(b).usd * 1e-3) - (colT.get(a).a + colT.get(a).usd * 1e-3));
+  const label = k => mode === "platform" ? `${badge(k, 0)} ${esc(pm(k).l)}` : `${badge(SH[k][0], 0)} ${esc(shopTitle(k))}`;
+  const plain = k => mode === "platform" ? pm(k).l : shopTitle(k);
+  $(P0 + "-title").textContent = mode === "platform" ? `Platform bazlı satış${fb ? " — " + fb : ""}` : `${fb || "Marka"} — mağaza bazlı satış`;
+  $(P0 + "-note").textContent = `${fmtD(s)} – ${fmtD(e)} · iptaller hariç, ciro KDV dahil` + (T.usd ? " · Ozon ($) TL toplamına katılmaz" : "");
+  const days = daysBetween(s, e), top = keys[0];
+  $(P0 + "-kpis").innerHTML = [
+    ["Ciro", TL(T.a), (T.usd ? `+ ${USD(T.usd)} · ` : "") + `Günde ${TL(T.a / days)}`, "var(--s1)"],
+    ["Adet", N(T.q), `Günde ${nf2.format(T.q / days)}`, "var(--s1)"],
+    ["Ort. birim fiyat", T.tlq ? TL(T.a / T.tlq) : "–", "Ciro ÷ adet", "var(--s1)"],
+    ["Sipariş", N(T.orders.size), T.orders.size ? `Ort. sepet ${TL(T.a / T.orders.size)}` : "", "var(--s1)"],
+    [mode === "platform" ? "En çok satan platform" : "En çok satan mağaza", top != null ? esc(plain(top)) : "–", top != null ? `Ciro payı ${pct(colT.get(top).a / (T.a || 1))}` : "", "var(--good)"],
+  ].map(kpiHtml).join("");
+  const rows = buckets.map(b => ({ b, ...cell.get(b) }));
+  const maxShare = 1, money = (c, k) => c.usd && !c.a ? USD(c.usd) : (c.a ? TL(c.a) : '<span class="muted">–</span>');
+  const groups = [
+    { h: "", cols: [{ h: gran === "day" ? "Tarih" : gran === "week" ? "Hafta" : "Ay", v: r => r.b, x: r => bucketLabel(r.b, gran).replace(/<[^>]*>/g, ""), f: r => bucketLabel(r.b, gran), cls: "stick" }] },
+    { h: mode === "platform" ? "Tüm platformlar toplam" : "Tüm satıcılar toplam", cls: "g-tot", cols: [
+      { h: "Ciro", num: 1, v: r => r.a, f: r => `<b>${TL(r.a)}</b>`, sum: () => `<b>${TL(T.a)}</b>` },
+      { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: () => N(T.q) },
+      { h: "Ort. birim fiyat", num: 1, v: r => r.tlq ? r.a / r.tlq : null, f: r => r.tlq ? TL(r.a / r.tlq) : "–", sum: () => T.tlq ? TL(T.a / T.tlq) : "–" },
+    ] },
+    ...keys.map((k, gi) => ({ h: label(k), cls: "g-" + (gi % 2), cols: [
+      { h: "Ciro", num: 1, v: r => { const c = r.by.get(k); return c ? c.a || c.usd : 0; }, f: r => { const c = r.by.get(k); return c ? money(c, k) : '<span class="muted">–</span>'; }, sum: () => money(colT.get(k), k) },
+      { h: "Adet", num: 1, v: r => r.by.get(k)?.q || 0, f: r => N(r.by.get(k)?.q || 0), sum: () => N(colT.get(k).q) },
+      { h: "% ciro", num: 1, v: r => { const c = r.by.get(k); return c && r.a ? c.a / r.a : 0; }, bg: r => { const c = r.by.get(k); return c && r.a ? shade(c.a / r.a, maxShare) : ""; }, f: r => { const c = r.by.get(k); return c && c.a && r.a ? pct(c.a / r.a) : (c && c.usd ? "$" : "%0"); }, sum: () => colT.get(k).a && T.a ? pct(colT.get(k).a / T.a) : "–" },
+    ] })),
+  ];
+  gtable(P0 + "-table", groups, rows, { sortable: false, total: true, empty: "Bu dönemde satış yok.", name: P0 });
+  hbars(P0 + "-share", keys.filter(k => colT.get(k).a).map(k => ({ k: label(k), v: colT.get(k).a })), TL);
+  hbars(P0 + "-qshare", keys.map(k => ({ k: label(k), v: colT.get(k).q })), v => N(v) + " adet");
+}
+
+// ---- ürün bazlı satış adetleri (son 3 gün, son 7 gün, aylar/çeyrekler, mağaza toplamları)
+{
+  const years = [...new Set([...O.map(o => o[0].slice(0, 4)), TODAY.slice(0, 4)])].sort().reverse();
+  years.forEach(y => $("pu-year").add(new Option(y, y)));
+  fillShopSelect($("pu-shop"));
+  brands.forEach(b => $("pu-brand").add(new Option(b, b)));
+  $("pu-prod-list").innerHTML = P.map((p, i) => p.id != null ? `<option value="${esc(prodLabel(i))}"></option>` : "").join("");
+  $("pu-dmin").textContent = fmtD(dMin);
+  ["pu-year", "pu-shop", "pu-brand", "pu-all"].forEach(x => $(x).addEventListener("change", renderProductSales));
+  let t; $("pu-q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(renderProductSales, 200); });
+  $("pu-prod").addEventListener("change", renderProductSales);
+  $("pu-prod").addEventListener("input", () => { if (!$("pu-prod").value || labelToPi.has($("pu-prod").value)) renderProductSales(); });
+  $("pu-prod-clear").onclick = () => { $("pu-prod").value = ""; renderProductSales(); };
+  $("pu-csv").onclick = () => gtableCsv("pu-table", `urun-bazli-satis_${$("pu-year").value}`);
+}
+const QTR = [["Q4", [12, 11, 10]], ["Q3", [9, 8, 7]], ["Q2", [6, 5, 4]], ["Q1", [3, 2, 1]]];
+function renderProductSales() {
+  const y = $("pu-year").value, sh = $("pu-shop").value, fb = $("pu-brand").value, q = norm($("pu-q").value.trim());
+  const d3 = [TODAY, addDays(TODAY, -1), addDays(TODAY, -2)], d7 = addDays(TODAY, -6);
+  const rows = new Map(), shopsUsed = new Map(), monthAgg = {};
+  const selPi = labelToPi.get($("pu-prod").value);
+  for (const l of L) {
+    if (l[4]) continue; const oi = l[0], d = oDay[oi];
+    if (!shopMatch(sh, oi)) continue;
+    const pi = l[1], p = P[pi]; if (fb && p.brand !== fb) continue;
+    if (q && !norm(p.name + " " + p.sku + " " + p.barcode).includes(q)) continue;
+    const inYear = d.slice(0, 4) === y, recent = d >= d7 && d <= TODAY;
+    // grafik: seçili ürün (yoksa filtredeki tüm ürünler), seçili yıl, aylık adet + ortalama fiyat
+    if (inYear && (selPi == null || selPi === pi)) { const m = +d.slice(5, 7), x = monthAgg[m] ||= { q: 0, a: 0, tlq: 0 }; x.q += l[2]; if (l[5]) { x.a += l[3]; x.tlq += l[2]; } }
+    if (!inYear && !recent) continue;
+    const r = rows.get(pi) || { pi, p, d: [0, 0, 0], w: 0, m: Array(13).fill(0), st: new Map(), t: 0 };
+    if (recent) { r.w += l[2]; const k = d3.indexOf(d); if (k >= 0) r.d[k] += l[2]; }
+    if (inYear) { r.m[+d.slice(5, 7)] += l[2]; r.t += l[2]; const si = O[oi][1]; r.st.set(si, (r.st.get(si) || 0) + l[2]); shopsUsed.set(si, (shopsUsed.get(si) || 0) + l[2]); }
+    rows.set(pi, r);
+  }
+  if ($("pu-all").checked) P.forEach((p, pi) => { if (p.id == null || rows.has(pi)) return; if (fb && p.brand !== fb) return; if (q && !norm(p.name + " " + p.sku + " " + p.barcode).includes(q)) return; rows.set(pi, { pi, p, d: [0, 0, 0], w: 0, m: Array(13).fill(0), st: new Map(), t: 0 }); });
+  const list = [...rows.values()].filter(r => r.p.id != null || r.t || r.w);
+  const shopsCols = [...shopsUsed.keys()].sort((a, b) => shopsUsed.get(b) - shopsUsed.get(a));
+  $("pu-count").textContent = `${list.length} ürün · ${y} toplamı ${N(list.reduce((a, r) => a + r.t, 0))} adet`;
+  const curM = TODAY.slice(0, 7), dataStart = dMin.slice(0, 7);
+  const mState = m => { const ym = `${y}-${String(m).padStart(2, "0")}`; return ym > curM ? "future" : ym < dataStart ? "nodata" : "ok"; };
+  const maxM = Math.max(1, ...list.flatMap(r => r.m.slice(1))), maxD = Math.max(1, ...list.flatMap(r => r.d)), maxW = Math.max(1, ...list.map(r => r.w));
+  const sumF = f => rows => N(rows.reduce((a, r) => a + f(r), 0));
+  const mCol = m => ({ k: "m" + m, h: AY[m - 1], num: 1, v: r => r.m[m],
+    bg: r => mState(m) === "ok" ? shade(r.m[m], maxM) : "", f: r => mState(m) === "ok" ? (r.m[m] ? N(r.m[m]) : '<span class="muted">0</span>') : '<span class="muted">–</span>',
+    sum: rows => mState(m) === "ok" ? sumF(r => r.m[m])(rows) : "–" });
+  const groups = [
+    { h: "", cols: [{ k: "name", h: "Ürün listesi", cls: "stick pname", v: r => r.p.name, x: r => `${r.p.sku} — ${r.p.name}`,
+      f: r => `<a class="link" data-pi="${r.pi}"><b>${esc(r.p.name)}</b></a><span class="muted" style="font-size:11px">${esc(r.p.sku)}${r.p.barcode ? " · " + esc(r.p.barcode) : ""}</span>` }] },
+    { h: "Son 3 gün ve haftalık satış adeti", cls: "g-tot", cols: [
+      ...d3.map((d, i) => ({ k: "d" + i, h: `${+d.slice(8, 10)} ${AY[+d.slice(5, 7) - 1]}`, num: 1, v: r => r.d[i], bg: r => shade(r.d[i], maxD), f: r => r.d[i] ? N(r.d[i]) : '<span class="muted">0</span>', sum: sumF(r => r.d[i]) })),
+      { k: "w", h: "Son 7 gün", num: 1, v: r => r.w, bg: r => shade(r.w, maxW), f: r => `<b>${N(r.w)}</b>`, sum: sumF(r => r.w) },
+    ] },
+    ...QTR.map(([qn, ms], gi) => ({ h: `${qn} ${y}`, cls: "g-" + (gi % 2), cols: ms.map(mCol) })),
+    { h: `${y} toplam satış adeti`, cls: "g-tot", cols: [
+      ...shopsCols.map(si => ({ k: "s" + si, h: `${badge(SH[si][0], 0)} ${esc(SH[si][1])}`, num: 1, v: r => r.st.get(si) || 0, f: r => r.st.get(si) ? N(r.st.get(si)) : '<span class="muted">0</span>', sum: sumF(r => r.st.get(si) || 0) })),
+      { k: "t", h: "Toplam", num: 1, v: r => r.t, f: r => `<b>${N(r.t)}</b>`, sum: rows => `<b>${sumF(r => r.t)(rows)}</b>` },
+    ] },
+  ];
+  if (!gState["pu-table"]) gState["pu-table"] = { k: "t", dir: "desc" };
+  gtable("pu-table", groups, list, { total: true, rerender: renderProductSales, empty: "Bu filtrelerde satış yok.", name: "pu" });
+  $("pu-table").querySelectorAll("a[data-pi]").forEach(a => a.onclick = () => { $("pu-prod").value = prodLabel(+a.dataset.pi); renderProductSales(); $("pu-chart").scrollIntoView({ behavior: "smooth", block: "center" }); });
+
+  // grafik: aylık adet (çubuk) + ortalama satış fiyatı (çizgi)
+  const name = selPi != null ? P[selPi].name : (fb || sh || q ? "Filtredeki ürünler" : "Tüm ürünler");
+  $("pu-ctitle").textContent = `Aylık satış — ${name} (${y})`;
+  const pts = []; for (let m = 1; m <= 12; m++) { const x = monthAgg[m]; pts.push({ m, label: AY[m - 1].slice(0, 3), v: x ? x.q : 0, p: x && x.tlq ? x.a / x.tlq : null, a: x ? x.a : 0 }); }
+  comboChart("pu-chart", pts, p => `<b>${AY[p.m - 1]} ${y}</b><br>Adet: ${N(p.v)}<br>Ciro: ${TL(p.a)}<br>Ort. satış fiyatı: ${p.p != null ? TL(p.p) : "–"}`);
+  $("pu-legend").innerHTML = `<span><i style="background:var(--s1)"></i>Satış adedi</span><span><i style="background:var(--s2);height:3px"></i>Ortalama satış fiyatı (TL, KDV dahil)</span>`;
+}
+// çubuk (adet, sol eksen) + çizgi (ortalama fiyat, sağ eksen)
+function comboChart(el, pts, tipf) {
+  const host = $(el); if (!host.offsetParent) return;
+  const W0 = host.clientWidth || 800, H = W0 < 600 ? 230 : 280, m = { t: 14, r: 58, b: 24, l: 46 };
+  if (pts.every(p => !p.v)) { host.innerHTML = '<div class="empty">Bu seçimde satış yok.</div>'; return; }
+  const iw = W0 - m.l - m.r, ih = H - m.t - m.b;
+  const maxV = Math.max(...pts.map(p => p.v), 1), step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
+  const prices = pts.map(p => p.p).filter(v => v != null), maxP = Math.max(...prices, 1), pstep = niceStep(maxP / 4), ptop = Math.ceil(maxP / pstep) * pstep;
+  const bw = iw / pts.length, barW = Math.max(2, bw * .58), y = v => m.t + ih - v / top * ih, yp = v => m.t + ih - v / ptop * ih;
+  let s = `<svg viewBox="0 0 ${W0} ${H}" height="${H}" role="img">`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  for (let v = 0; v <= ptop + 1e-9; v += pstep) s += `<text x="${W0 - m.r + 8}" y="${yp(v) + 4}" text-anchor="start">${short(v)} ₺</text>`;
+  pts.forEach((p, i) => {
+    const x = m.l + i * bw + (bw - barW) / 2, yy = y(p.v), h = m.t + ih - yy, r = Math.min(4, barW / 2, h);
+    if (h > 0) s += `<path class="bar" data-i="${i}" d="M${x},${m.t + ih} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + barW - r} Q${x + barW},${yy} ${x + barW},${yy + r} V${m.t + ih} Z" fill="var(--s1)"/>`;
+    s += `<text x="${m.l + i * bw + bw / 2}" y="${H - 7}" text-anchor="middle">${esc(p.label)}</text>`;
+  });
+  // fiyat çizgisi (boş aylarda kesilir)
+  let path = "", pen = false;
+  pts.forEach((p, i) => { if (p.p == null) { pen = false; return; } const cx = m.l + i * bw + bw / 2, cy = yp(p.p); path += (pen ? " L" : " M") + cx.toFixed(1) + "," + cy.toFixed(1); pen = true; });
+  if (path) s += `<path d="${path}" fill="none" stroke="var(--s2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p, i) => { if (p.p != null) s += `<circle cx="${m.l + i * bw + bw / 2}" cy="${yp(p.p)}" r="4" fill="var(--surface)" stroke="var(--s2)" stroke-width="2.5"/>`; });
+  s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="var(--axis)"/>`;
+  pts.forEach((p, i) => s += `<rect class="hit" data-i="${i}" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`);
+  host.innerHTML = s + "</svg>";
+  const bars = host.querySelectorAll(".bar");
+  host.querySelectorAll(".hit").forEach(r => {
+    r.onmousemove = e => { const i = +r.dataset.i; bars.forEach(b => b.style.opacity = +b.dataset.i === i ? 1 : .45); showTip(e, tipf(pts[i])); };
+    r.onmouseleave = () => { bars.forEach(b => b.style.opacity = 1); hideTip(); };
+  });
+}
+matrixPage("satis-platform", "platform", "sp");
+matrixPage("satis-marka", "marka", "sm");
+
+// =========================================================
 // ortak: panel API (yalnızca panelin kendi veritabanına yazar; Sentos'a istek atmaz)
 // =========================================================
 const CSRF = /*__CSRF__*/"";
@@ -1062,14 +1349,18 @@ resetAdForm();
 const PAGES = {
   ana: ["Ana Sayfa", "Satışlarınızın özeti"], urunler: ["Ürünler", "Ürün, fiyat, stok ve platform listesi"],
   stok: ["Stok Takip", "Depo stok ihtiyacı ve çekme listesi"], reklam: ["Reklam Giderleri", "Mağaza bazlı reklam ve kupon giderleri"],
-  raporlar: ["Raporlar", "Ürün, marka ve mağaza bazlı satış raporları"],
+  raporlar: ["Genel rapor", "Ürün, marka ve mağaza bazlı satış özeti"],
+  "satis-platform": ["Platform bazlı satış", "Günlük / haftalık / aylık platform kırılımı"],
+  "satis-marka": ["Marka bazlı satış", "Markanın satıldığı mağazalara göre ciro, adet ve pay"],
+  "satis-urun": ["Ürün bazlı satış", "Ürün bazında son günler, aylar ve mağaza satış adetleri"],
 };
+$("rapor-toggle").onclick = () => { const m = $("rapor-menu"), on = !m.classList.contains("show"); m.classList.toggle("show", on); $("rapor-toggle").setAttribute("aria-expanded", on); };
 // kenar menü (Hope UI): daralt / mobilde aç-kapa
 document.querySelectorAll('[data-toggle="sidebar"]').forEach(el => el.addEventListener("click", () => { $("sidebar").classList.toggle("sidebar-mini"); setTimeout(renderAll, 320); }));
 if (innerWidth < 1200) $("sidebar").classList.add("sidebar-mini");
 addEventListener("scroll", () => document.querySelector(".iq-navbar").classList.toggle("menu-sticky", document.documentElement.scrollTop > 0));
 function route() {
-  const p = (location.hash || "#ana").slice(1); const pg = ["ana", "urunler", "stok", "reklam", "raporlar"].includes(p) ? p : "ana";
+  const p = (location.hash || "#ana").slice(1); const pg = Object.keys(PAGES).includes(p) ? p : "ana";
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === "p-" + pg));
   document.querySelectorAll("#sidebar-menu a[data-p]").forEach(a => { a.classList.toggle("active", a.dataset.p === pg); if (a.dataset.p === pg) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   $("pg-title").textContent = PAGES[pg][0]; $("pg-sub").textContent = PAGES[pg][1]; document.title = PAGES[pg][0] + " · Satış Paneli";
@@ -1078,7 +1369,7 @@ function route() {
 }
 function renderAll() {
   const p = (location.hash || "#ana").slice(1);
-  if (p === "urunler") renderProducts(); else if (p === "stok") renderStock(); else if (p === "reklam") renderAds(); else if (p === "raporlar") renderReports(); else renderHome();
+  if (p === "urunler") renderProducts(); else if (p === "stok") renderStock(); else if (p === "reklam") renderAds(); else if (p === "raporlar") renderReports(); else if (p === "satis-platform") renderMatrix("sp", "platform"); else if (p === "satis-marka") renderMatrix("sm", "marka"); else if (p === "satis-urun") renderProductSales(); else renderHome();
 }
 addEventListener("hashchange", route);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
