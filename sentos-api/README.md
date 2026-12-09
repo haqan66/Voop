@@ -63,3 +63,28 @@ Kaynak: https://api.sentos.com.tr/docs (OpenAPI 3.0, sürüm 1.5.2). Tam şartna
 - `GET /retails` (`page`, `size`, `sort`, `dir`) · `GET /retails/{id}`
 - `GET|POST /sales-channels` · `PUT /sales-channels/{id}`
 - `GET /claims` (tarih, sipariş, `platform`, `shop_id` filtreleri) · `GET /claims/{id}`
+
+## Yerel veritabanı (`sentos_db.py`)
+
+Sentos'tan **yalnızca okuma (GET)** ile veri çekip SQLite veritabanına yazar. Sentos'a hiçbir veri göndermez, güncellemez veya silmez.
+
+```bash
+export SENTOS_API_URL="https://firma.sentos.com.tr/api"
+export SENTOS_API_KEY="..."      # Hesabım > API Bilgileri > API Anahtar
+export SENTOS_API_SECRET="..."   # API Şifre
+python3 sentos_db.py products    # tüm ürünler + depo stokları + platform entegrasyonları + ilk resim
+```
+
+Ortam değişkeni yerine `config.local.json` da kullanılabilir (git'e eklenmez):
+`{"api_url": "...", "api_key": "...", "api_secret": "..."}`
+
+Çıktı: `data/sentos.db` ve `data/images/<ürün id>.<uzantı>` (ikisi de git dışı).
+
+| Tablo | İçerik |
+|---|---|
+| `products` | ürün kodu (sku), barkod, ad, marka, kategori, satış/alış fiyatı, KDV, ilk resim (adres + yerel dosya), toplam stok |
+| `product_stocks` | depo bazlı stok |
+| `product_platforms` | ürünün entegre olduğu platform + mağaza, aktif mi |
+| `product_platform_prices` | platform bazlı liste/satış fiyatı |
+| `warehouses`, `categories`, `platform_stores` | sözlük tabloları |
+| `v_products` | panel görünümüne benzer tek satırlık özet (stoklar ve platformlar metin olarak) |
