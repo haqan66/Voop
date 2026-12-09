@@ -53,12 +53,21 @@ Menüdeki **Stok Takip** sayfası seçilen deponun (varsayılan **Full Portiga**
 
 Bu veriler yalnızca panelin kendi veritabanına (`ad_expenses`, `panel_settings` tabloları) yazılır; Sentos'a hiçbir şey gönderilmez. Tablolar panelin ilk açılışında otomatik oluşturulur.
 
+## Ana sayfa
+
+- Tarih düğmeleri (Bugün, Dün, Bu hafta, Bu ay, Geçen ay, Bu yıl, Özel) tüm ana sayfa kutularını değiştirir; değişimler önceki eşit döneme göredir.
+- **Özet göstergeler**: sepet ortalaması, günlük ortalama ciro ve sipariş, ortalama birim fiyat, sipariş başına ürün, iptal oranı.
+- **Ciro performans karşılaştırma**: seçilen ay ile bir önceki ay gün gün (ciro/adet, günlük/kümülatif). İçinde bulunulan ay, önceki ayın aynı günleriyle karşılaştırılır ve ay sonu tahmini verilir.
+- **Ürün performans**: seçilen ürünün son 12 ay aylık satış adedi.
+- **Stok çekilmesi gerekenler**: depo stoğu, diğer depolar, toplam stok ve çekilecek adet.
+- **Düzenle** ile kutular sürükle-bırak yapılır, gizlenir/gösterilir ve genişliği değiştirilir; düzen panel veritabanına (`panel_settings`, `home`) kaydedilir.
+
 ## Satış raporları (Raporlar menüsü)
 
-- **Platform bazlı satış**: satırlar gün/hafta/ay, sütunlar *Tüm satıcılar toplam* (ciro, adet, ortalama birim fiyat) ve her platform için ciro, adet, % ciro payı. Marka filtresi vardır.
-- **Marka bazlı satış**: seçilen markanın satıldığı mağazalar sütun olarak gelir (ör. Zaroza Trendyol, Mossi Trendyol, Hepsiburada…). İleride başka API'lerden bağlanacak satıcılar da burada ek sütun olarak eşleştirilecektir.
-- **Ürün bazlı satış**: ürün başına son 3 gün, son 7 gün, aylar (çeyrek grupları) ve mağaza bazında yıl toplamı satış adetleri. Ürüne tıklayınca aylık satış grafiği (adet çubukları + ortalama satış fiyatı çizgisi) açılır.
-- Tüm tablolar başlığa tıklanarak sıralanır ve **Excel'e aktar (CSV)** ile indirilir. İptaller hariç, ciro KDV dahildir; Ozon (USD) satışları TL toplamına katılmaz.
+- **Genel rapor**: Platform, Mağaza ve Marka filtreleri çoklu seçimlidir (mağaza listesi seçilen platformlara göre daralır). Sekmeler: Ürünler, Markalar, Mağazalar, İptaller.
+- **Platform bazlı satış** / **Marka bazlı satış**: satırlar gün/hafta/ay; sütunlar tüm satıcılar toplamı (ciro, adet, ortalama birim fiyat) ve her platform/mağaza için ciro, adet, % ciro. Üstteki kutular önceki eşit döneme göre yüzde değişimi gösterir.
+- **Ürün bazlı satış**: ürün resmi, son 3 gün, son 7 gün, aylar (çeyrek grupları), aylık değişim % ve yıl toplamı. "Tabloda göster" düğmeleriyle sütun grupları açılıp kapatılır. Ürüne tıklayınca aylık satış adedi + ortalama fiyat grafiği açılır.
+- Tüm tablolar **Excel'e aktar** ile gerçek `.xlsx` dosyası olarak indirilir (stok çekme listesi dahil). İptaller hariç, ciro KDV dahildir; Ozon (USD) satışları TL toplamına katılmaz.
 
 ## Güncelleme (mevcut kuruluma)
 

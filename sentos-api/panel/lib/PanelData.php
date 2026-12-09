@@ -6,7 +6,7 @@ class PanelData
 {
     /** Reklam gideri kalemleri (ad_expenses sütunları) — sıra şablondaki ADF ile aynı */
     const AD_FIELDS = ['product_ads', 'influencer_ads', 'keyword_ads', 'meta_ads', 'coupon_audience', 'coupon_product', 'coupon_review'];
-    const SETTING_KEYS = ['stock'];
+    const SETTING_KEYS = ['stock', 'home'];
 
     /** [id, başlangıç, bitiş, platform, mağaza, ...7 tutar, not] */
     public static function ads(PDO $db)

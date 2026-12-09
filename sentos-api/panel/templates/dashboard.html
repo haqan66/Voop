@@ -184,6 +184,59 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 .formmsg { font-size: 12px; margin-left: 8px; }
 .setbox { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
 .setbox input[type=number] { width: 90px; }
+.content-inner { position: relative; z-index: 2; }
+:root { --bline: #dfe3ec; } :root[data-theme="dark"] { --bline: #3a4360; }
+.gt th, .gt td { border: 1px solid var(--bline); }
+.gt th.gh { border-left: 1px solid var(--bline); }
+/* ana sayfa: düzenlenebilir kutular */
+.hgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.hw { grid-column: span 6; min-width: 0; position: relative; }
+.hw[data-s="half"] { grid-column: span 3; }
+.hw[data-s="third"] { grid-column: span 2; }
+@media (max-width: 1100px) { .hw[data-s="third"] { grid-column: span 3; } }
+@media (max-width: 1000px) { .hw[data-s="half"], .hw[data-s="third"] { grid-column: span 6; } }
+.hw > .card, .hw > .panel { margin: 0; height: 100%; }
+.hw > .kpis { margin: 0; }
+.hw.off { display: none; }
+.hw-tools { display: none; }
+.hw-edit .hw { outline: 2px dashed var(--accent); outline-offset: 3px; border-radius: var(--r); cursor: grab; }
+.hw-edit .hw.off { display: block; opacity: .45; }
+.hw-edit .hw.dragging { opacity: .25; }
+.hw-edit .hw-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; background: var(--accent); color: #fff; border-radius: 6px; padding: 5px 8px; font-size: 12px; }
+.hw-tools b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-tools button { background: rgba(255,255,255,.2); border: 0; color: #fff; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
+.hw-tools button:hover { background: rgba(255,255,255,.35); }
+.hw-edit .hw > :not(.hw-tools) { pointer-events: none; }
+.editbar { display: none; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--accent-soft); color: var(--text); border-radius: var(--r); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+.hw-edit .editbar { display: flex; }
+.cmp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cmp-kpis .kpi { box-shadow: none; border: 1px solid var(--border); }
+details.more summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 10px; }
+details.more .tbl-wrap { margin-top: 8px; max-height: 360px; }
+.pimg.sm { width: 34px; height: 34px; border-radius: 5px; flex: none; }
+.chg { font-size: 11px; font-weight: 600; }
+.chg.up { color: var(--good); } .chg.down { color: var(--bad); }
+/* çoklu seçim */
+.filters .flbl { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--text-2); }
+.ms { position: relative; }
+.ms-btn { font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 28px 6px 9px; min-width: 170px; max-width: 240px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; position: relative; color: var(--text); }
+.ms-btn::after { content: "▾"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--text-3); }
+.ms-btn.on { border-color: var(--accent); color: var(--accent); }
+.ms-pop { display: none; position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: 8px; min-width: 250px; max-width: 330px; }
+.ms.open .ms-pop { display: block; }
+.ms-list { max-height: 300px; overflow: auto; display: flex; flex-direction: column; gap: 1px; }
+.filters .ms-list label, .ms-list label { display: flex !important; flex-direction: row !important; justify-content: flex-start; text-align: left; align-items: center; gap: 8px; font-size: 13px; color: var(--text); padding: 5px 6px; border-radius: 5px; cursor: pointer; }
+.ms-list label:hover { background: var(--surface-2); }
+.ms-list input { flex: none; width: auto !important; padding: 0 !important; margin: 0; }
+.ms-list .pl { min-width: 22px; height: 18px; font-size: 10px; }
+.ms-list .grp { font-size: 11px; text-transform: uppercase; color: var(--text-3); padding: 6px 6px 2px; letter-spacing: .03em; }
+.ms-act { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.ms-act a { color: var(--accent); cursor: pointer; }
+.ms-q { width: 100% !important; margin-bottom: 6px; }
+@media (max-width: 600px) { .ms-btn { min-width: 140px; } .ms-pop { min-width: 220px; } }
+.mboxes .pc { padding: 12px 14px; align-items: flex-start; }
+.mboxes .pc .v { font-size: 17px; white-space: nowrap; }
+.mboxes .pc .v .tag { font-size: 10.5px; }
 @media print { .top, .filters, .pbtns, .btn { display: none !important; } .tbl-wrap { max-height: none; overflow: visible; } }
 </style>
 </head>
@@ -243,58 +296,59 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
 
   <!-- ANA SAYFA -->
   <section class="page" id="p-ana">
-    <div class="panel-bar" id="h-period" style="margin-bottom:14px"><h2 id="h-range">Özet</h2><div class="pbtns"></div></div>
-    <div class="grid2" style="gap:14px">
-      <div class="panel" id="panel-count" style="margin:0">
+    <div class="panel-bar" id="h-period" style="margin-bottom:14px"><h2 id="h-range">Özet</h2><div class="pbtns"></div><button class="btn sm" id="h-edit" type="button" title="Kutuları sürükleyerek yerleştirin, gizleyin veya gösterin">Düzenle</button></div>
+    <div class="editbar"><span>Kutuları tutup sürükleyerek yerlerini değiştirin. <b>Gizle / Göster</b> ile alanları açıp kapatın, <b>Genişlik</b> ile boyutunu değiştirin (telefonda ↑ ↓ okları).</span>
+      <span class="seg"><button class="btn sm" id="h-reset" type="button">Varsayılana dön</button><button class="btn sm primary" id="h-done" type="button">Bitti</button></span></div>
+    <div class="hgrid" id="h-grid">
+      <div class="hw" data-w="count" data-t="Sipariş sayısı"><div class="panel" id="panel-count">
         <div class="hp-h">Sipariş sayısı</div>
         <div class="big" style="min-height:0;flex-direction:row;gap:14px;justify-content:flex-start;text-align:left"></div>
         <div class="cards" style="margin-top:10px"></div>
-      </div>
-      <div class="panel" id="panel-ciro" style="margin:0">
+      </div></div>
+      <div class="hw" data-w="ciro" data-t="Sipariş cirosu"><div class="panel" id="panel-ciro">
         <div class="hp-h">Sipariş cirosu</div>
         <div class="big" style="min-height:0;flex-direction:row;gap:14px;justify-content:flex-start;text-align:left"></div>
         <div class="cards" style="margin-top:10px"></div>
-      </div>
-    </div>
-    <div class="kpis" id="h-kpis" style="margin-top:16px"></div>
-    <div class="grid2">
-      <div class="card">
+      </div></div>
+      <div class="hw" data-w="kpis" data-t="Özet göstergeler (sepet ortalaması)"><div class="kpis" id="h-kpis"></div></div>
+      <div class="hw" data-w="compare" data-t="Ciro performans karşılaştırma"><div class="card">
+        <div class="card-h"><h2>Ciro performans karşılaştırma</h2>
+          <span class="seg"><select class="search" id="h-cmp-m" style="width:auto"></select>
+            <span class="seg" id="h-cmp-metric"><button class="btn sm" data-v="a" aria-pressed="true">Ciro</button><button class="btn sm" data-v="q">Adet</button></span>
+            <span class="seg" id="h-cmp-cum"><button class="btn sm" data-v="0" aria-pressed="true">Günlük</button><button class="btn sm" data-v="1">Kümülatif</button></span></span></div>
+        <div class="cmp-kpis" id="h-cmp-kpis"></div>
+        <div class="chart" id="h-cmp-chart"></div>
+        <div class="legend" id="h-cmp-legend"></div>
+        <details class="more"><summary>Gün gün karşılaştırma tablosu</summary><div class="tbl-wrap" id="h-cmp-table"></div></details>
+      </div></div>
+      <div class="hw" data-w="trend" data-t="Son 30 gün"><div class="card">
         <div class="card-h"><h2>Son 30 gün</h2><span class="seg" id="h-metric"><button class="btn sm" data-v="ciro" aria-pressed="true">Ciro</button><button class="btn sm" data-v="sip">Sipariş</button></span></div>
         <div class="chart" id="h-trend"></div>
-      </div>
-      <div class="card">
+      </div></div>
+      <div class="hw" data-w="month" data-t="Aylık ciro"><div class="card">
         <div class="card-h"><h2>Aylık ciro</h2><span class="muted" style="font-size:12px">İptaller hariç, TL</span></div>
         <div class="chart" id="h-month"></div>
-      </div>
-    </div>
-    <div class="grid-3">
-      <div class="card"><div class="card-h"><h2>Platform dağılımı</h2><span class="muted" style="font-size:12px">Ciro</span></div><div id="h-plat"></div></div>
-      <div class="card"><div class="card-h"><h2>Marka dağılımı</h2><span class="muted" style="font-size:12px">Ciro</span></div><div id="h-brand"></div></div>
-      <div class="card"><div class="card-h"><h2>En çok sipariş gelen iller</h2></div><div id="h-city"></div></div>
-    </div>
-    <div class="grid2">
-      <div class="card">
+      </div></div>
+      <div class="hw" data-w="plat" data-t="Platform dağılımı"><div class="card"><div class="card-h"><h2>Platform dağılımı</h2><span class="muted" style="font-size:12px">Ciro</span></div><div id="h-plat"></div></div></div>
+      <div class="hw" data-w="brand" data-t="Marka dağılımı"><div class="card"><div class="card-h"><h2>Marka dağılımı</h2><span class="muted" style="font-size:12px">Ciro</span></div><div id="h-brand"></div></div></div>
+      <div class="hw" data-w="city" data-t="En çok sipariş gelen iller"><div class="card"><div class="card-h"><h2>En çok sipariş gelen iller</h2></div><div id="h-city"></div></div></div>
+      <div class="hw" data-w="perf" data-t="Ürün performans"><div class="card">
+        <div class="card-h"><h2>Ürün performans</h2><span class="seg"><input class="search" id="h-perf" list="pu-prod-list" placeholder="Ürün seçin (ad, kod)" style="width:280px"></span></div>
+        <div class="muted" style="font-size:12px;margin:-4px 0 8px" id="h-perf-sum"></div>
+        <div class="chart" id="h-perf-chart"></div>
+      </div></div>
+      <div class="hw" data-w="top" data-t="En çok satanlar"><div class="card">
         <div class="card-h"><h2>En çok satanlar</h2><a class="link" href="#raporlar" id="h-more">Tüm rapor →</a></div>
         <div class="tbl-wrap" id="h-top" style="max-height:440px"></div>
-      </div>
-      <div class="card">
+      </div></div>
+      <div class="hw" data-w="stock" data-t="Stok çekilmesi gerekenler"><div class="card">
         <div class="card-h"><h2>Stok çekilmesi gerekenler</h2><a class="link" href="#stok" id="h-stock-l"></a></div>
         <div class="tbl-wrap" id="h-stock" style="max-height:440px"></div>
-      </div>
-    </div>
-    <div class="grid2">
-      <div class="card">
+      </div></div>
+      <div class="hw" data-w="hour" data-t="Saatlik sipariş dağılımı"><div class="card">
         <div class="card-h"><h2>Saatlik sipariş dağılımı</h2><span class="muted" style="font-size:12px" id="h-peak"></span></div>
         <div class="chart" id="h-hour"></div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Reklam özeti</h2><a class="link" href="#reklam">Gider gir →</a></div>
-        <div class="tbl-wrap" id="h-ads" style="max-height:300px"></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-h"><h2>Son siparişler</h2></div>
-      <div class="tbl-wrap" id="h-last" style="max-height:460px"></div>
+      </div></div>
     </div>
   </section>
 
@@ -324,15 +378,16 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
         <option value="year">Bu yıl</option><option value="all">Tüm veri</option><option value="custom">Özel tarih</option></select></label>
       <label>Başlangıç <input type="date" id="r-start"></label>
       <label>Bitiş <input type="date" id="r-end"></label>
-      <label>Mağaza <select id="r-shop"><option value="">Tüm mağazalar</option></select></label>
-      <label>Marka <select id="r-brand"><option value="">Tüm markalar</option></select></label>
+      <div class="flbl">Platform <div class="ms" id="r-plat"></div></div>
+      <div class="flbl">Mağaza <div class="ms" id="r-shop"></div></div>
+      <div class="flbl">Marka <div class="ms" id="r-brand"></div></div>
       <label class="grow">Ürün <input type="search" id="r-q" placeholder="Ürün adı, kod veya barkod"></label>
     </div>
     <div class="kpis" id="r-kpis"></div>
     <div class="card">
       <div class="card-h">
-        <span class="seg" id="r-tabs"><button class="btn" data-t="urun" aria-pressed="true">Ürünler</button><button class="btn" data-t="marka">Markalar</button><button class="btn" data-t="magaza">Mağazalar ve reklam</button><button class="btn" data-t="iptal">İptaller</button></span>
-        <button class="btn" id="r-csv" type="button">Excel'e aktar (CSV)</button>
+        <span class="seg" id="r-tabs"><button class="btn" data-t="urun" aria-pressed="true">Ürünler</button><button class="btn" data-t="marka">Markalar</button><button class="btn" data-t="magaza">Mağazalar</button><button class="btn" data-t="iptal">İptaller</button></span>
+        <button class="btn" id="r-csv" type="button">Excel'e aktar</button>
       </div>
       <div class="tbl-wrap" id="r-table"></div>
       <p class="note" style="margin:10px 2px 0" id="r-note"></p>
@@ -351,7 +406,8 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
       <label>Marka <select id="pu-brand"><option value="">Tüm markalar</option></select></label>
       <label class="grow">Ürün <input type="search" id="pu-q" placeholder="Ürün adı, kod veya barkod"></label>
       <label style="flex-direction:row;align-items:center;gap:6px;align-self:center"><input type="checkbox" id="pu-all"> Satışı olmayanlar da</label>
-      <button class="btn" id="pu-csv" type="button" style="margin-left:auto">Excel'e aktar (CSV)</button>
+      <div class="flbl">Tabloda göster <span class="seg" id="pu-colsel"></span></div>
+      <button class="btn" id="pu-csv" type="button" style="margin-left:auto">Excel'e aktar</button>
     </div>
     <div class="card">
       <div class="card-h"><h2 id="pu-ctitle">Aylık satış</h2>
@@ -362,7 +418,7 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
     <div class="card">
       <div class="card-h"><h2>Ürün bazlı satış adetleri</h2><span class="muted" style="font-size:12px" id="pu-count"></span></div>
       <div class="tbl-wrap" id="pu-table" style="max-height:75vh"></div>
-      <p class="note" style="margin:10px 2px 0">İptaller hariç satılan adetler. Ürün adına tıklayınca grafik o ürünü gösterir. “–” = bu ay için panelde henüz veri yok (veri başlangıcı: <span id="pu-dmin"></span>).</p>
+      <p class="note" style="margin:10px 2px 0">İptaller hariç satılan adetler. Ürün adına tıklayınca grafik o ürünü gösterir. Aylık değişim % önceki aya göredir; içinde bulunulan ay, önceki ayın aynı günleriyle kıyaslanır. “–” = bu ay için panelde henüz veri yok (veri başlangıcı: <span id="pu-dmin"></span>).</p>
     </div>
   </section>
 
@@ -378,7 +434,7 @@ tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bot
       <label class="grow">Ara <input type="search" id="s-q" placeholder="Ürün adı, kod veya barkod"></label>
       <label>Marka <select id="s-brand"><option value="">Tüm markalar</option></select></label>
       <label>Durum <select id="s-status"><option value="">Tümü</option><option value="pull">Stok çek</option><option value="ok">Stok yeterli</option><option value="none">Satış yok</option></select></label>
-      <button class="btn" id="s-csv" type="button" style="margin-left:auto">Çekme listesi (CSV)</button>
+      <button class="btn" id="s-csv" type="button" style="margin-left:auto">Çekme listesi (Excel)</button>
     </div>
     <div class="kpis" id="s-kpis"></div>
     <div class="card">
@@ -520,15 +576,15 @@ const tip = $("tip");
 function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY - h - 10; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y < 8) y = e.clientY + 16; tip.style.left = x + "px"; tip.style.top = y + "px"; }
 const hideTip = () => tip.style.opacity = 0;
 function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function barChart(el, pts, color, tipf) {
+function barChart(el, pts, color, tipf, axf = short) {
   const host = $(el); if (!host.offsetParent) return;
   const W0 = host.clientWidth || 800, H = W0 < 600 ? 210 : 260, m = { t: 12, r: 6, b: 24, l: 48 };
   if (!pts.length || pts.every(p => !p.v)) { host.innerHTML = '<div class="empty">Bu aralıkta veri yok.</div>'; return; }
-  const iw = W0 - m.l - m.r, ih = H - m.t - m.b, maxV = Math.max(...pts.map(p => p.v), 1);
+  const iw = W0 - m.l - m.r, ih = H - m.t - m.b, maxV = Math.max(...pts.map(p => p.v), 1); if (iw < 60) return;
   const step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
   const bw = iw / pts.length, gap = Math.min(2, bw * .25), barW = Math.max(1, bw - gap), y = v => m.t + ih - v / top * ih;
   let s = `<svg viewBox="0 0 ${W0} ${H}" height="${H}" role="img">`;
-  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${axf(v)}</text>`;
   const every = Math.ceil(pts.length / Math.max(2, Math.floor(iw / 46)));
   pts.forEach((p, i) => {
     const x = m.l + i * bw + gap / 2, yy = y(p.v), h = m.t + ih - yy, r = Math.min(4, barW / 2, h);
@@ -571,7 +627,8 @@ function lineAgg(s, e, f = {}) {
     const oi = l[0], d = oDay[oi]; if (d < s || d > e) continue;
     const o = O[oi], plat = oPlat[oi];
     if (f.plat && plat !== f.plat) continue; if (f.shop != null && o[1] !== f.shop) continue;
-    const p = P[l[1]]; if (f.brand && p.brand !== f.brand) continue;
+    if (f.plats && f.plats.size && !f.plats.has(plat)) continue; if (f.shops && f.shops.size && !f.shops.has(o[1])) continue;
+    const p = P[l[1]]; if (f.brand && p.brand !== f.brand) continue; if (f.brands && f.brands.size && !f.brands.has(p.brand)) continue;
     if (qm && !norm(p.name + " " + p.sku + " " + p.barcode).includes(qm)) continue;
     const [, pi, q, a, can, tl, vat] = l;
     const x = byP.get(pi) || { pi, q: 0, a: 0, usd: 0, net: 0, cost: 0, cq: 0, ca: 0, plats: {}, orders: new Set() };
@@ -627,7 +684,7 @@ function homeRange() {
 }
 // sipariş bazlı toplama (Sentos paneliyle aynı: iptal hariç sipariş toplamı)
 function homeAgg(s, e) {
-  const a = { n: 0, q: 0, tl: 0, usd: 0, cn: 0, by: {}, city: new Map(), hour: Array(24).fill(0) };
+  const a = { n: 0, ntl: 0, q: 0, tl: 0, usd: 0, cn: 0, by: {}, city: new Map(), hour: Array(24).fill(0) };
   platforms.forEach(p => a.by[p] = { n: 0, q: 0, tl: 0, usd: 0 });
   O.forEach((o, i) => {
     const d = oDay[i]; if (d < s || d > e) return;
@@ -635,16 +692,60 @@ function homeAgg(s, e) {
     const b = a.by[oPlat[i]] || (a.by[oPlat[i]] = { n: 0, q: 0, tl: 0, usd: 0 });
     const q = oLines[i].reduce((x, li) => x + (L[li][4] ? 0 : L[li][2]), 0);
     a.n++; b.n++; a.q += q; b.q += q;
-    if (isTL(o[5])) { a.tl += o[3]; b.tl += o[3]; } else { a.usd += o[3]; b.usd += o[3]; }
+    if (isTL(o[5])) { a.tl += o[3]; b.tl += o[3]; a.ntl++; } else { a.usd += o[3]; b.usd += o[3]; }
     const c = (o[8] || "").trim(); if (c) { const k = c.toLocaleUpperCase("tr"); a.city.set(k, (a.city.get(k) || 0) + 1); }
     const h = +o[0].slice(11, 13); if (h >= 0 && h < 24) a.hour[h]++;
   });
   return a;
 }
 const kpiHtml = ([l, v, n, c]) => `<div class="kpi"><div class="l">${c ? `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:6px"></span>` : ""}${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+const prodLabel = i => `${P[i].sku} — ${P[i].name}`;
+const labelToPi = new Map(P.map((p, i) => [prodLabel(i), i]));
+const ymAdd = (ym, n) => { let [y, m] = ym.split("-").map(Number); m += n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return `${y}-${String(m).padStart(2, "0")}`; };
+const ymDays = ym => new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+const ymLabel = ym => `${AY[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;
+const oQty = i => oLines[i].reduce((x, li) => x + (L[li][4] ? 0 : L[li][2]), 0);
+const chgTxt = r => r == null ? '<span class="muted">–</span>' : r === Infinity ? '<span class="chg up">yeni</span>' : `<span class="chg ${r >= 0 ? "up" : "down"}">${r >= 0 ? "▲" : "▼"} ${pct(Math.abs(r))}</span>`;
+const ratio = (c, p) => p ? c / p - 1 : (c ? Infinity : null);
+// bir ayın gün gün ciro / adet / sipariş toplamı (iptaller hariç)
+function monthDays(ym) {
+  const a = Array(32).fill(0), q = Array(32).fill(0), n = Array(32).fill(0);
+  O.forEach((o, i) => { if (o[2] === 6 || oDay[i].slice(0, 7) !== ym) return; const d = +oDay[i].slice(8, 10); n[d]++; if (isTL(o[5])) a[d] += o[3]; q[d] += oQty(i); });
+  return { a, q, n };
+}
+// çok serili çizgi grafik
+function lineChart(el, labels, series, axf, tipf) {
+  const host = $(el); if (!host.offsetParent) return;
+  const W0 = host.clientWidth || 800, H = W0 < 600 ? 220 : 270, m = { t: 12, r: 12, b: 24, l: 62 }, n = labels.length;
+  const iw = W0 - m.l - m.r, ih = H - m.t - m.b; if (iw < 60) return;
+  const maxV = Math.max(1, ...series.flatMap(se => se.vals.filter(v => v != null)));
+  const step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
+  const x = i => m.l + (n <= 1 ? iw / 2 : i * iw / (n - 1)), y = v => m.t + ih - v / top * ih;
+  let s = `<svg viewBox="0 0 ${W0} ${H}" height="${H}" role="img">`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${axf(v)}</text>`;
+  const every = Math.ceil(n / Math.max(2, Math.floor(iw / 34)));
+  labels.forEach((l, i) => { if (i % every === 0) s += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${esc(l)}</text>`; });
+  s += `<line class="guide" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-dasharray="3 3" style="opacity:0"/>`;
+  for (const se of series) {
+    let d = "", pen = false;
+    se.vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? " L" : " M") + x(i).toFixed(1) + "," + y(v).toFixed(1); pen = true; });
+    if (d) s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2.5}" ${se.dash ? 'stroke-dasharray="6 5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n <= 40) se.vals.forEach((v, i) => { if (v != null) s += `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="${se.c}"/>`; });
+  }
+  s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="var(--axis)"/>`;
+  const cw = n <= 1 ? iw : iw / (n - 1);
+  labels.forEach((l, i) => s += `<rect class="hit" data-i="${i}" x="${x(i) - cw / 2}" y="${m.t}" width="${cw}" height="${ih}" fill="transparent"/>`);
+  host.innerHTML = s + "</svg>";
+  const g = host.querySelector(".guide");
+  host.querySelectorAll(".hit").forEach(r => {
+    r.onmousemove = e => { const i = +r.dataset.i; g.setAttribute("x1", x(i)); g.setAttribute("x2", x(i)); g.style.opacity = 1; showTip(e, tipf(i)); };
+    r.onmouseleave = () => { g.style.opacity = 0; hideTip(); };
+  });
+}
+
 function renderHome() {
   const [s, e] = homeRange(), [ps, pe] = prevRange(s, e), a = homeAgg(s, e), pa = homeAgg(ps, pe);
-  const days = daysBetween(s, e);
+  const days = daysBetween(s, e), vis = k => !homeLayout.hidden.includes(k) || $("p-ana").classList.contains("hw-edit");
   $("h-range").textContent = s === e ? fmtD(s) : `${fmtD(s)} – ${fmtD(e)}`;
   // sipariş sayısı & ciro panelleri
   let el = $("panel-count");
@@ -652,40 +753,42 @@ function renderHome() {
   el.querySelector(".cards").innerHTML = platforms.map(p => { const b = a.by[p] || { n: 0, q: 0 };
     return `<div class="pc ${b.n ? "" : "zero"}">${badge(p, 0)}<div><div class="v">${N(b.n)}</div><div class="sub">${pm(p).l} · ${N(b.q)} adet</div></div></div>`; }).join("");
   el = $("panel-ciro");
-  el.querySelector(".big").innerHTML = `<div class="ring" style="margin:0">${ICON_WALLET}</div><div><div class="v">${TL(a.tl)}${chg(a.tl, pa.tl)}</div><div class="l">${a.n ? "Ort. sepet " + TL(a.tl / a.n) : "–"}${a.usd ? ` · + ${USD(a.usd)} Ozon` : ""}</div></div>`;
+  el.querySelector(".big").innerHTML = `<div class="ring" style="margin:0">${ICON_WALLET}</div><div><div class="v">${TL(a.tl)}${chg(a.tl, pa.tl)}</div><div class="l">${N(a.n)} sipariş · önceki döneme göre${a.usd ? ` · + ${USD(a.usd)} Ozon` : ""}</div></div>`;
   el.querySelector(".cards").innerHTML = platforms.map(p => { const b = a.by[p] || { tl: 0, usd: 0, n: 0 };
     return `<div class="pc ${b.n ? "" : "zero"}">${badge(p, 0)}<div><div class="v">${b.usd && !b.tl ? USD(b.usd) : TL(b.tl)}</div><div class="sub">${pm(p).l}</div></div></div>`; }).join("");
 
-  // KPI'lar (önceki eşit uzunluktaki döneme göre değişim)
+  // özet göstergeler (önceki eşit uzunluktaki döneme göre değişim)
   const la = lineAgg(s, e), pla = lineAgg(ps, pe);
-  const gp = la.T.net - la.T.cost, pgp = pla.T.net - pla.T.cost;
-  const ad = [...adAlloc(s, e).values()].reduce((x, y) => x + y.t, 0), pad = [...adAlloc(ps, pe).values()].reduce((x, y) => x + y.t, 0);
+  const bask = a.ntl ? a.tl / a.ntl : 0, pbask = pa.ntl ? pa.tl / pa.ntl : 0;
+  const up = la.T.tlq ? la.T.a / la.T.tlq : 0, pup = pla.T.tlq ? pla.T.a / pla.T.tlq : 0;
   const cr = a.cn / ((a.n + a.cn) || 1), pcr = pa.cn / ((pa.n + pa.cn) || 1);
   $("h-kpis").innerHTML = [
-    ["Ort. sepet", a.n ? TL(a.tl / a.n) : "–", (a.n && pa.n ? chg(a.tl / a.n, pa.tl / pa.n) : "") + " Ciro ÷ sipariş", "var(--s1)"],
-    ["Günlük ort. ciro", TL(a.tl / days), `${days} gün`, "var(--s1)"],
-    ["Brüt kâr (tahmini)", TL(gp), chg(gp, pgp) + (la.T.net ? ` Marj ${pct(gp / la.T.net)}` : ""), "var(--good)"],
-    ["Reklam + kupon", TL(ad), (ad ? chg(ad, pad, true) + ` ACOS ${pct(ad / (la.T.a || NaN))}` : "Kayıt yok"), "var(--warn)"],
-    ["Net kâr (tahmini)", TL(gp - ad), chg(gp - ad, pgp - pad) + " Brüt kâr − reklam", "var(--good)"],
-    ["İptal oranı", pct(cr), (a.cn ? chg(cr, pcr, true) : "") + ` ${N(a.cn)} sipariş`, "var(--s2)"],
-  ].map(kpiHtml).join("") ;
-  $("h-kpis").insertAdjacentHTML("beforeend", "");
+    ["Sepet ortalaması", bask ? TL(bask) : "–", (bask && pbask ? chg(bask, pbask) : "") + " Ciro ÷ sipariş", "var(--s1)"],
+    ["Günlük ort. ciro", TL(a.tl / days), chg(a.tl / days, pa.tl / days) + ` ${days} gün`, "var(--s1)"],
+    ["Günlük ort. sipariş", nf2.format(a.n / days), chg(a.n, pa.n) + ` ${N(a.n)} sipariş`, "var(--s1)"],
+    ["Ort. birim fiyat", up ? TL(up) : "–", (up && pup ? chg(up, pup) : "") + " Ciro ÷ adet", "var(--s2)"],
+    ["Sipariş başına ürün", a.n ? nf2.format(a.q / a.n) : "–", (a.n && pa.n ? chg(a.q / a.n, pa.q / pa.n) : "") + " adet", "var(--s2)"],
+    ["İptal oranı", pct(cr), (a.cn ? chg(cr, pcr, true) : "") + ` ${N(a.cn)} sipariş`, "var(--bad)"],
+  ].map(kpiHtml).join("");
 
-  // son 30 gün
-  const [ts, te] = period("30"), dl = []; for (let d = ts; d <= te; d = addDays(d, 1)) dl.push(d);
-  const byDay = {}; O.forEach((o, i) => { const d = oDay[i]; if (d < ts || d > te || o[2] === 6) return; const x = byDay[d] ||= { n: 0, tl: 0 }; x.n++; if (isTL(o[5])) x.tl += o[3]; });
-  barChart("h-trend", dl.map(d => ({ d, label: d.slice(8, 10) + "." + d.slice(5, 7), v: homeMetric === "ciro" ? (byDay[d]?.tl || 0) : (byDay[d]?.n || 0) })), "var(--s1)",
-    p => `<b>${fmtD(p.d)}</b><br>Ciro: ${TL(byDay[p.d]?.tl)}<br>Sipariş: ${N(byDay[p.d]?.n)}`);
-  // aylık ciro
-  const byM = {}; O.forEach((o, i) => { if (o[2] === 6 || !isTL(o[5])) return; const m = oDay[i].slice(0, 7); const x = byM[m] ||= { tl: 0, n: 0 }; x.tl += o[3]; x.n++; });
-  const months = []; if (dMin) for (let m = dMin.slice(0, 7); m <= TODAY.slice(0, 7); m = (() => { const [y, mm] = m.split("-").map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, "0")}`; })()) months.push(m);
-  barChart("h-month", months.slice(-13).map(m => ({ m, label: AY[+m.slice(5) - 1].slice(0, 3) + " " + m.slice(2, 4), v: byM[m]?.tl || 0 })), "var(--s1)",
-    p => `<b>${AY[+p.m.slice(5) - 1]} ${p.m.slice(0, 4)}</b><br>Ciro: ${TL(byM[p.m]?.tl)}<br>Sipariş: ${N(byM[p.m]?.n)}${p.m === TODAY.slice(0, 7) ? "<br><i>Ay devam ediyor</i>" : ""}`);
-
+  if (vis("compare")) renderCompare();
+  if (vis("trend")) {
+    const [ts, te] = period("30"), dl = []; for (let d = ts; d <= te; d = addDays(d, 1)) dl.push(d);
+    const byDay = {}; O.forEach((o, i) => { const d = oDay[i]; if (d < ts || d > te || o[2] === 6) return; const x = byDay[d] ||= { n: 0, tl: 0 }; x.n++; if (isTL(o[5])) x.tl += o[3]; });
+    barChart("h-trend", dl.map(d => ({ d, label: d.slice(8, 10) + "." + d.slice(5, 7), v: homeMetric === "ciro" ? (byDay[d]?.tl || 0) : (byDay[d]?.n || 0) })), "var(--s1)",
+      p => `<b>${fmtD(p.d)}</b><br>Ciro: ${TL(byDay[p.d]?.tl)}<br>Sipariş: ${N(byDay[p.d]?.n)}`, homeMetric === "ciro" ? short : N);
+  }
+  if (vis("month")) {
+    const byM = {}; O.forEach((o, i) => { if (o[2] === 6 || !isTL(o[5])) return; const m = oDay[i].slice(0, 7); const x = byM[m] ||= { tl: 0, n: 0 }; x.tl += o[3]; x.n++; });
+    const months = []; if (dMin) for (let m = dMin.slice(0, 7); m <= TODAY.slice(0, 7); m = ymAdd(m, 1)) months.push(m);
+    barChart("h-month", months.slice(-13).map(m => ({ m, label: AY[+m.slice(5) - 1].slice(0, 3) + " " + m.slice(2, 4), v: byM[m]?.tl || 0 })), "var(--s1)",
+      p => `<b>${ymLabel(p.m)}</b><br>Ciro: ${TL(byM[p.m]?.tl)}<br>Sipariş: ${N(byM[p.m]?.n)}${p.m === TODAY.slice(0, 7) ? "<br><i>Ay devam ediyor</i>" : ""}`);
+  }
   // dağılımlar
   hbars("h-plat", platforms.map(p => ({ k: `${badge(p, 0)} ${esc(pm(p).l)}`, v: a.by[p]?.tl || 0 })).filter(i => i.v).sort((x, y) => y.v - x.v), TL);
   hbars("h-brand", [...la.byB.values()].map(b => ({ k: esc(b.b), v: b.a })).filter(i => i.v).sort((x, y) => y.v - x.v).slice(0, 8), TL);
   hbars("h-city", [...a.city].map(([c, n]) => ({ k: esc(c.charAt(0) + c.slice(1).toLocaleLowerCase("tr")), v: n })).sort((x, y) => y.v - x.v).slice(0, 8), v => N(v) + " sipariş");
+  if (vis("perf")) renderPerf();
 
   // en çok satanlar
   const top = [...la.byP.values()].filter(x => x.q).sort((x, y) => y.a - x.a).slice(0, 10).map(x => ({ ...x, p: P[x.pi] }));
@@ -697,42 +800,147 @@ function renderHome() {
     { h: "Ciro", num: 1, v: r => r.a, f: r => TL(r.a) },
   ], top, { sort: 3, empty: "Bu dönemde satış yok.", rerender: renderHome });
 
-  // stok çek (Stok Takip ayarlarıyla)
+  // stok çek (Stok Takip ayarlarıyla) — mevcut stoklarla
   const pulls = stockRows().filter(r => r.status === "pull").sort((x, y) => (x.cover ?? 0) - (y.cover ?? 0));
-  $("h-stock-l").textContent = `${W[stockCfg.wh] || ""} · ${stockCfg.target} gün →`;
+  const whName = W[stockCfg.wh] || "Depo";
+  $("h-stock-l").textContent = `${whName} · ${stockCfg.target} gün →`;
   table("h-stock", [
     { h: "", f: r => img(r.p) },
-    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="muted" style="font-size:12px">${esc(r.p.sku)} · günde ${nf2.format(r.daily)}</span>` },
-    { h: "Stok", num: 1, v: r => r.st, f: r => `<b style="color:${r.st <= 0 ? "var(--bad)" : "inherit"}">${N(r.st)}</b>` },
+    { h: "Ürün", cls: "pname", v: r => r.p.name, f: r => `<b>${esc(r.p.name)}</b><span class="muted" style="font-size:12px">${esc(r.p.sku)} · günde ${nf2.format(r.daily)} · ihtiyaç ${N(r.need)}</span>` },
+    { h: `${esc(whName)} stok`, num: 1, v: r => r.st, f: r => `<b style="color:${r.st <= 0 ? "var(--bad)" : "inherit"}">${N(r.st)}</b>` },
+    { h: "Diğer depolar", num: 1, v: r => r.other, f: r => N(r.other) },
+    { h: "Toplam stok", num: 1, v: r => r.st + r.other, f: r => N(Math.max(0, r.st) + r.other) },
     { h: "Çek", num: 1, v: r => r.pull, f: r => `<span class="tag bad">${N(r.pull)} adet</span>` },
-  ], pulls, { sort: 3, empty: "Tüm ürünlerin stoğu yeterli.", rerender: renderHome });
+  ], pulls, { sort: 5, empty: "Tüm ürünlerin stoğu yeterli.", rerender: renderHome });
 
   // saatlik dağılım
-  const peak = a.hour.indexOf(Math.max(...a.hour));
-  $("h-peak").textContent = a.n ? `En yoğun saat: ${String(peak).padStart(2, "0")}:00–${String(peak + 1).padStart(2, "0")}:00` : "";
-  barChart("h-hour", a.hour.map((v, h) => ({ h, label: String(h).padStart(2, "0"), v })), "var(--s2)", p => `<b>${String(p.h).padStart(2, "0")}:00 – ${String(p.h + 1).padStart(2, "0")}:00</b><br>${N(p.v)} sipariş`);
-
-  // reklam özeti
-  const adm = adAlloc(s, e), arows = [...adm.values()].map(x => { const sx = [...la.byS.values()].filter(v => SH[v.s][0] === x.pl && SH[v.s][1] === x.sh)[0]; return { ...x, a: sx ? sx.a : 0 }; });
-  table("h-ads", [
-    { h: "Mağaza", v: r => storeLabel(r.pl, r.sh), f: r => r.pl === "genel" ? esc(r.sh) : `<span style="display:inline-flex;gap:6px;align-items:center">${badge(r.pl, 0)}${esc(r.sh)}</span>` },
-    { h: "Gider", num: 1, v: r => r.t, f: r => TL(r.t) },
-    { h: "Ciro", num: 1, v: r => r.a, f: r => r.a ? TL(r.a) : "–" },
-    { h: "ACOS", num: 1, v: r => r.a ? r.t / r.a : null, f: r => r.a ? `<span class="tag ${r.t / r.a > .2 ? "bad" : r.t / r.a > .1 ? "warn" : "good"}">${pct(r.t / r.a)}</span>` : "–" },
-  ], arows, { sort: 1, empty: "Bu dönem için reklam gideri girilmemiş.", rerender: renderHome });
-
-  // son siparişler
-  const last = O.map((o, i) => ({ o, i })).slice(-15).reverse();
-  table("h-last", [
-    { h: "Tarih", v: r => r.o[0], f: r => fmtD(r.o[0].slice(0, 10)) + " " + r.o[0].slice(11, 16) },
-    { h: "Platform", v: r => oPlat[r.i], f: r => `<span style="display:inline-flex;gap:6px;align-items:center">${badge(oPlat[r.i], 0, SH[r.o[1]][1])}<span class="muted" style="font-size:12px">${esc(SH[r.o[1]][1])}</span></span>` },
-    { h: "Müşteri", v: r => r.o[6], f: r => esc(r.o[6] || "–") },
-    { h: "Ürün", v: r => oLines[r.i].length, f: r => `<span class="muted" style="font-size:12px">${oLines[r.i].map(li => N(L[li][2]) + " × " + esc(P[L[li][1]].sku || P[L[li][1]].name.slice(0, 18))).join(", ")}</span>` },
-    { h: "Durum", v: r => r.o[2], f: r => `<span class="tag ${r.o[2] === 6 ? "bad" : r.o[2] === 99 ? "good" : "warn"}">${DURUM[r.o[2]] || r.o[2]}</span>` },
-    { h: "Tutar", num: 1, v: r => r.o[3], f: r => isTL(r.o[5]) ? TL(r.o[3]) : USD(r.o[3]) },
-  ], last, { sort: 0, rerender: renderHome });
+  if (vis("hour")) {
+    const peak = a.hour.indexOf(Math.max(...a.hour));
+    $("h-peak").textContent = a.n ? `En yoğun saat: ${String(peak).padStart(2, "0")}:00–${String(peak + 1).padStart(2, "0")}:00` : "";
+    barChart("h-hour", a.hour.map((v, h) => ({ h, label: String(h).padStart(2, "0"), v })), "var(--s2)", p => `<b>${String(p.h).padStart(2, "0")}:00 – ${String(p.h + 1).padStart(2, "0")}:00</b><br>${N(p.v)} sipariş`, N);
+  }
 }
 $("h-metric").querySelectorAll("button").forEach(b => b.onclick = () => { homeMetric = b.dataset.v; $("h-metric").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderHome(); });
+
+// ---- ciro performans karşılaştırma: seçilen ay ile bir önceki ay, gün gün
+let cmpMetric = "a", cmpCum = false;
+{
+  const sel = $("h-cmp-m"), cur = TODAY.slice(0, 7);
+  for (let m = cur; m >= (dMin || TODAY).slice(0, 7); m = ymAdd(m, -1)) sel.add(new Option(`${ymLabel(m)} ↔ ${ymLabel(ymAdd(m, -1))}`, m));
+  sel.onchange = renderCompare;
+  const seg = (id, set) => $(id).querySelectorAll("button").forEach(b => b.onclick = () => { set(b.dataset.v); $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderCompare(); });
+  seg("h-cmp-metric", v => cmpMetric = v); seg("h-cmp-cum", v => cmpCum = v === "1");
+}
+function renderCompare() {
+  const ym = $("h-cmp-m").value || TODAY.slice(0, 7), pym = ymAdd(ym, -1);
+  const c = monthDays(ym), p = monthDays(pym), dc = ymDays(ym), dp = ymDays(pym);
+  const isCur = ym === TODAY.slice(0, 7), upto = isCur ? +TODAY.slice(8, 10) : dc;
+  const sum = (arr, k) => arr.slice(1, k + 1).reduce((x, y) => x + y, 0);
+  const cA = sum(c.a, upto), cQ = sum(c.q, upto), cN = sum(c.n, upto), pA = sum(p.a, Math.min(upto, dp)), pQ = sum(p.q, Math.min(upto, dp)), pAT = sum(p.a, dp), pQT = sum(p.q, dp);
+  const per = isCur ? `1–${upto}. gün` : "ay toplamı";
+  const kp = [
+    [`${ymLabel(ym)} ciro`, TL(cA), chg(cA, pA) + ` ${per}`, "var(--s1)"],
+    [`${ymLabel(pym)} ciro`, TL(pA), isCur ? `Aynı dönem · ay toplamı ${TL(pAT)}` : "Ay toplamı", "var(--s2)"],
+    [`${ymLabel(ym)} adet`, N(cQ), chg(cQ, pQ) + ` ${per}`, "var(--s1)"],
+    [`${ymLabel(pym)} adet`, N(pQ), isCur ? `Aynı dönem · ay toplamı ${N(pQT)}` : "Ay toplamı", "var(--s2)"],
+    ["Günlük ort. ciro", TL(cA / upto), chg(cA / upto, pA / Math.min(upto, dp)) + ` önceki ay ${TL(pA / Math.min(upto, dp))}`, "var(--s1)"],
+  ];
+  if (isCur && upto < dc) kp.push(["Ay sonu tahmini", TL(cA / upto * dc), chg(cA / upto * dc, pAT) + ` geçen ay ${TL(pAT)}`, "var(--good)"]);
+  else kp.push(["Sepet ortalaması", cN ? TL(cA / cN) : "–", `${N(cN)} sipariş`, "var(--good)"]);
+  $("h-cmp-kpis").innerHTML = kp.map(kpiHtml).join("");
+  const nd = Math.max(dc, dp), src = cmpMetric === "a" ? [c.a, p.a] : [c.q, p.q];
+  const series = src.map((arr, si) => { let run = 0; const lim = si === 0 ? upto : dp; return Array.from({ length: nd }, (_, i) => { const d = i + 1; if (d > lim) return null; run += arr[d]; return cmpCum ? run : arr[d]; }); });
+  const fmt = cmpMetric === "a" ? TL : v => N(v) + " adet";
+  lineChart("h-cmp-chart", Array.from({ length: nd }, (_, i) => String(i + 1)),
+    [{ vals: series[1], c: "var(--s2)", dash: 1, w: 2 }, { vals: series[0], c: "var(--s1)" }],
+    cmpMetric === "a" ? short : N,
+    i => `<b>Ayın ${i + 1}. günü${cmpCum ? " (kümülatif)" : ""}</b><br>${ymLabel(ym)}: ${series[0][i] == null ? "–" : fmt(series[0][i])}<br>${ymLabel(pym)}: ${series[1][i] == null ? "–" : fmt(series[1][i])}` +
+      (series[0][i] != null && series[1][i] ? `<br>Değişim: ${pct(series[0][i] / series[1][i] - 1)}` : ""));
+  $("h-cmp-legend").innerHTML = `<span><i style="background:var(--s1);height:3px"></i>${ymLabel(ym)}</span><span><i style="background:var(--s2);height:3px"></i>${ymLabel(pym)} (kesikli)</span><span class="muted">${cmpMetric === "a" ? "Ciro, TL, iptaller hariç" : "Satılan adet, iptaller hariç"}</span>`;
+  const rows = Array.from({ length: nd }, (_, i) => ({ d: i + 1, ca: i + 1 <= upto ? c.a[i + 1] : null, pa: i + 1 <= dp ? p.a[i + 1] : null, cq: i + 1 <= upto ? c.q[i + 1] : null, pq: i + 1 <= dp ? p.q[i + 1] : null }));
+  table("h-cmp-table", [
+    { h: "Gün", num: 1, v: r => r.d, f: r => r.d },
+    { h: `${ymLabel(ym)} ciro`, num: 1, v: r => r.ca, f: r => r.ca == null ? "–" : TL(r.ca) },
+    { h: `${ymLabel(pym)} ciro`, num: 1, v: r => r.pa, f: r => r.pa == null ? "–" : TL(r.pa) },
+    { h: "Ciro değ.", num: 1, v: r => r.ca == null || r.pa == null ? null : ratio(r.ca, r.pa), f: r => r.ca == null || r.pa == null ? "–" : chgTxt(ratio(r.ca, r.pa)) },
+    { h: `${ymLabel(ym)} adet`, num: 1, v: r => r.cq, f: r => r.cq == null ? "–" : N(r.cq) },
+    { h: `${ymLabel(pym)} adet`, num: 1, v: r => r.pq, f: r => r.pq == null ? "–" : N(r.pq) },
+    { h: "Adet değ.", num: 1, v: r => r.cq == null || r.pq == null ? null : ratio(r.cq, r.pq), f: r => r.cq == null || r.pq == null ? "–" : chgTxt(ratio(r.cq, r.pq)) },
+  ], rows, { sort: 0, dir: "asc", rerender: renderCompare });
+}
+
+// ---- ürün performans: seçilen ürünün son 12 ay satış adedi
+let perfPi = (() => { let b = null, bv = 0; vel.forEach((v, k) => { if (v > bv) { bv = v; b = k; } }); return b; })();
+if (perfPi != null) $("h-perf").value = prodLabel(perfPi);
+$("h-perf").addEventListener("change", () => { const pi = labelToPi.get($("h-perf").value); if (pi != null) { perfPi = pi; renderPerf(); } });
+$("h-perf").addEventListener("input", () => { const pi = labelToPi.get($("h-perf").value); if (pi != null) { perfPi = pi; renderPerf(); } });
+function renderPerf() {
+  if (perfPi == null) { $("h-perf-chart").innerHTML = '<div class="empty">Ürün seçin.</div>'; return; }
+  const cur = TODAY.slice(0, 7), months = []; for (let i = 11; i >= 0; i--) months.push(ymAdd(cur, -i));
+  const agg = new Map(months.map(m => [m, { q: 0, a: 0, tlq: 0 }]));
+  for (const l of L) { if (l[4] || l[1] !== perfPi) continue; const x = agg.get(oDay[l[0]].slice(0, 7)); if (!x) continue; x.q += l[2]; if (l[5]) { x.a += l[3]; x.tlq += l[2]; } }
+  const tq = [...agg.values()].reduce((s, x) => s + x.q, 0), cm = agg.get(cur), lm = agg.get(ymAdd(cur, -1));
+  $("h-perf-sum").innerHTML = `${esc(P[perfPi].sku)} · Son 12 ay ${N(tq)} adet · Bu ay ${N(cm.q)} · Geçen ay ${N(lm.q)} · Stok ${stockOf(P[perfPi]) == null ? "–" : N(stockOf(P[perfPi]))}`;
+  barChart("h-perf-chart", months.map(m => ({ m, label: AY[+m.slice(5) - 1].slice(0, 3) + " " + m.slice(2, 4), v: agg.get(m).q })), "var(--s1)",
+    p => { const x = agg.get(p.m); return `<b>${ymLabel(p.m)}</b><br>Adet: ${N(x.q)}<br>Ciro: ${TL(x.a)}<br>Ort. fiyat: ${x.tlq ? TL(x.a / x.tlq) : "–"}`; }, N);
+}
+
+// ---- ana sayfa düzenleme: sürükle-bırak, gizle/göster, genişlik (panel_settings 'home' anahtarına kaydedilir)
+const HW_DEF = { order: ["count", "ciro", "kpis", "compare", "trend", "month", "plat", "brand", "city", "perf", "top", "stock", "hour"], hidden: [],
+  size: { count: "half", ciro: "half", kpis: "full", compare: "full", trend: "half", month: "half", plat: "third", brand: "third", city: "third", perf: "half", stock: "full", top: "half", hour: "full" } };
+const homeLayout = (() => {
+  let v = {}; try { v = JSON.parse((D.settings || {}).home || "{}"); } catch (e) {}
+  const ids = HW_DEF.order, order = (v.order || []).filter(k => ids.includes(k));
+  ids.forEach((k, i) => { if (!order.includes(k)) order.splice(Math.min(i, order.length), 0, k); });
+  return { order, hidden: (v.hidden || []).filter(k => ids.includes(k)), size: { ...HW_DEF.size, ...(v.size || {}) } };
+})();
+const SIZES = ["full", "half", "third"], SIZE_L = { full: "Tam", half: "1/2", third: "1/3" };
+function applyLayout() {
+  const g = $("h-grid");
+  homeLayout.order.forEach(k => { const w = g.querySelector(`.hw[data-w="${k}"]`); if (w) g.appendChild(w); });
+  g.querySelectorAll(".hw").forEach(w => {
+    const k = w.dataset.w, off = homeLayout.hidden.includes(k);
+    w.dataset.s = homeLayout.size[k] || "full"; w.classList.toggle("off", off);
+    let t = w.querySelector(".hw-tools");
+    if (!t) { t = document.createElement("div"); t.className = "hw-tools"; w.prepend(t); }
+    t.innerHTML = `<b>⋮⋮ ${esc(w.dataset.t)}</b><button type="button" data-a="up" title="Yukarı">↑</button><button type="button" data-a="down" title="Aşağı">↓</button>` +
+      `<button type="button" data-a="size" title="Genişlik">Genişlik: ${SIZE_L[w.dataset.s]}</button><button type="button" data-a="vis">${off ? "Göster" : "Gizle"}</button>`;
+  });
+}
+let layoutT;
+function saveLayout() { clearTimeout(layoutT); layoutT = setTimeout(() => api("setting_save", { k: "home", v: JSON.stringify(homeLayout) }), 500); }
+function readOrder() { homeLayout.order = [...$("h-grid").querySelectorAll(".hw")].map(w => w.dataset.w); }
+$("h-grid").addEventListener("click", ev => {
+  const b = ev.target.closest(".hw-tools button"); if (!b) return;
+  const w = b.closest(".hw"), k = w.dataset.w, a = b.dataset.a;
+  if (a === "vis") { const i = homeLayout.hidden.indexOf(k); if (i >= 0) homeLayout.hidden.splice(i, 1); else homeLayout.hidden.push(k); }
+  else if (a === "size") homeLayout.size[k] = SIZES[(SIZES.indexOf(w.dataset.s) + 1) % SIZES.length];
+  else if (a === "up" && w.previousElementSibling) w.parentNode.insertBefore(w, w.previousElementSibling);
+  else if (a === "down" && w.nextElementSibling) w.parentNode.insertBefore(w.nextElementSibling, w);
+  readOrder(); applyLayout(); saveLayout(); renderHome();
+});
+{
+  const g = $("h-grid"); let drag = null;
+  g.addEventListener("dragstart", e => { const w = e.target.closest && e.target.closest(".hw"); if (!w || !$("p-ana").classList.contains("hw-edit")) return; drag = w; w.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", w.dataset.w); } catch (x) {} });
+  g.addEventListener("dragover", e => {
+    if (!drag) return; e.preventDefault();
+    const w = e.target.closest(".hw"); if (!w || w === drag) return;
+    const r = w.getBoundingClientRect(), full = r.width > g.clientWidth * .8;
+    const before = full ? e.clientY < r.top + r.height / 2 : e.clientX < r.left + r.width / 2;
+    g.insertBefore(drag, before ? w : w.nextElementSibling);
+  });
+  g.addEventListener("drop", e => e.preventDefault());
+  g.addEventListener("dragend", () => { if (!drag) return; drag.classList.remove("dragging"); drag = null; readOrder(); saveLayout(); renderHome(); });
+}
+function setEdit(on) {
+  $("p-ana").classList.toggle("hw-edit", on);
+  $("h-grid").querySelectorAll(".hw").forEach(w => w.draggable = on);
+  $("h-edit").setAttribute("aria-pressed", on); renderHome();
+}
+$("h-edit").onclick = () => setEdit(!$("p-ana").classList.contains("hw-edit"));
+$("h-done").onclick = () => setEdit(false);
+$("h-reset").onclick = () => { Object.assign(homeLayout, JSON.parse(JSON.stringify(HW_DEF))); applyLayout(); saveLayout(); renderHome(); };
+applyLayout();
 
 // =========================================================
 // ÜRÜNLER
@@ -775,25 +983,146 @@ function renderProducts() {
 function margin(p) { if (p.sale == null || p.buy == null || !p.sale) return null; const net = p.sale / (1 + (p.vat || 0) / 100); return (net - p.buy) / net; }
 
 // =========================================================
-// RAPORLAR (sade: tek filtre satırı, 5 özet, sekmeli tek tablo)
+// EXCEL (.xlsx) — kütüphanesiz, tarayıcıda üretilir
 // =========================================================
-{
-  const byPlat = {};
-  SH.forEach((s, i) => (byPlat[s[0]] ||= []).push(i));
-  for (const p of platforms) {
-    if (!byPlat[p]) continue;
-    const g = document.createElement("optgroup"); g.label = pm(p).l;
-    g.appendChild(new Option(`Tüm ${pm(p).l}`, "p:" + p));
-    byPlat[p].sort((a, b) => SH[a][1].localeCompare(SH[b][1], "tr")).forEach(i => g.appendChild(new Option(SH[i][1], "s:" + i)));
-    $("r-shop").appendChild(g);
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = enc.encode(f.data), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
   }
+  const cs = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
-brands.forEach(b => $("r-brand").add(new Option(b, b)));
+const unent = s => String(s).replace(/&(amp|lt|gt|quot|#39|#039|apos);/g, (m, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#039": "'", apos: "'" }[e]));
+const xesc = s => unent(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const colName = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+// head: başlık satırları, body: veri satırları, hücre: string | number | null | {v, t:"pct"}
+function xlsxDownload(file, sheet, head, body, opt = {}) {
+  const all = [...head.map(r => [r, 1]), ...body.map(r => [r, 0]), ...(opt.foot ? [[opt.foot, 2]] : [])];
+  const ncol = Math.max(...all.map(([r]) => r.length)), wid = Array(ncol).fill(6);
+  let rows = "";
+  all.forEach(([r, kind], ri) => {
+    rows += `<row r="${ri + 1}">`;
+    r.forEach((c, ci) => {
+      const ref = colName(ci) + (ri + 1); let v = c, t = null;
+      if (c && typeof c === "object") { v = c.v; t = c.t; }
+      if (v == null || v === "" || (typeof v === "number" && !isFinite(v))) { if (kind === 1) rows += `<c r="${ref}" s="1"/>`; return; }
+      if (typeof v === "number") {
+        const st = t === "pct" ? (kind ? 7 : 4) : Number.isInteger(v) ? (kind ? 6 : 3) : (kind ? 5 : 2);
+        rows += `<c r="${ref}" s="${st}"><v>${t === "pct" ? v : Math.round(v * 100) / 100}</v></c>`; wid[ci] = Math.max(wid[ci], 12);
+      } else {
+        const sv = unent(v); wid[ci] = Math.max(wid[ci], Math.min(60, sv.length + 2));
+        rows += `<c r="${ref}" t="inlineStr"${kind ? ' s="1"' : ""}><is><t xml:space="preserve">${xesc(sv)}</t></is></c>`;
+      }
+    });
+    rows += "</row>";
+  });
+  const ys = head.length, xs = opt.freezeCol || 0;
+  const pane = ys || xs ? `<pane${xs ? ` xSplit="${xs}"` : ""}${ys ? ` ySplit="${ys}"` : ""} topLeftCell="${colName(xs)}${ys + 1}" activePane="bottomRight" state="frozen"/>` : "";
+  const merges = opt.merges && opt.merges.length ? `<mergeCells count="${opt.merges.length}">${opt.merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
+  const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews>` +
+    `<cols>${wid.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData>${merges}</worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>` +
+    `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+    `<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8ECFB"/><bgColor indexed="64"/></patternFill></fill></fills>` +
+    `<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D5E2"/></left><right style="thin"><color rgb="FFD0D5E2"/></right><top style="thin"><color rgb="FFD0D5E2"/></top><bottom style="thin"><color rgb="FFD0D5E2"/></bottom><diagonal/></border></borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>` +
+    `<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>` +
+    `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>` +
+    `<xf numFmtId="4" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>` +
+    `<xf numFmtId="3" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>` +
+    `<xf numFmtId="164" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>` +
+    `</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const sn = xesc(String(sheet || "Rapor").replace(/[\[\]:*?\/\\]/g, " ").slice(0, 31));
+  const blob = zipStore([
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+    { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook ${NS}><sheets><sheet name="${sn}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/worksheets/sheet1.xml", data: sheetXml },
+    { name: "xl/styles.xml", data: styles },
+  ]);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.replace(/[\\/:*?"<>|]/g, "-") + ".xlsx"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+const stripH = h => String(h ?? "").replace(/<span class="pl"[^>]*>.*?<\/span>/g, "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const xcell = (c, r) => { const v = (c.x || c.v)(r); return c.pct && typeof v === "number" ? { v, t: "pct" } : (typeof v === "string" ? stripH(v) : v); };
+const xfoot = (c, rows) => c.tot ? (c.pct ? { v: c.tot(rows), t: "pct" } : c.tot(rows)) : (c.sum && !c.noadd && !c.pct ? rows.reduce((a, r) => { const v = (c.x || c.v)(r); return a + (typeof v === "number" && isFinite(v) ? v : 0); }, 0) : null);
+function tableXlsx(cols, rows, file, sheet) {
+  cols = cols.filter(c => c.v || c.x);
+  const foot = cols.some(c => c.sum || c.tot) ? cols.map((c, i) => i === 0 ? "Toplam" : xfoot(c, rows)) : null;
+  xlsxDownload(file, sheet, [cols.map(c => stripH(c.h))], rows.map(r => cols.map(c => xcell(c, r))), { foot, freezeCol: 1 });
+}
+function gtableXlsx(el, file, sheet) {
+  const t = gLast[el]; if (!t || !t.rows.length) return;
+  const g1 = [], g2 = [], cols = [], merges = [];
+  t.groups.forEach(g => {
+    const cs = g.cols.filter(c => c.v || c.x); if (!cs.length) return;
+    const start = cols.length; cs.forEach((c, i) => { g1.push(i ? "" : stripH(g.xh || g.h)); g2.push(stripH(c.xh || c.h)); cols.push(c); });
+    if (cs.length > 1) merges.push(`${colName(start)}1:${colName(start + cs.length - 1)}1`);
+  });
+  const foot = t.total ? cols.map((c, i) => i === 0 ? "Toplam" : xfoot(c, t.rows)) : null;
+  xlsxDownload(file, sheet, [g1, g2], t.rows.map(r => cols.map(c => xcell(c, r))), { foot, merges, freezeCol: 1 });
+}
+// çoklu seçim kutusu
+function msel(host, allLabel, getOpts, onchange) {
+  const sel = new Set();
+  host.innerHTML = `<button type="button" class="ms-btn"></button><div class="ms-pop"></div>`;
+  const btn = host.firstElementChild, pop = host.lastElementChild;
+  const label = () => {
+    const opts = getOpts().filter(o => !o.grp); for (const v of [...sel]) if (!opts.some(o => o.v === v)) sel.delete(v);
+    const names = opts.filter(o => sel.has(o.v)).map(o => o.l);
+    btn.textContent = !sel.size ? allLabel : sel.size === 1 ? names[0] : `${sel.size} seçili`; btn.title = names.join(", "); btn.classList.toggle("on", sel.size > 0);
+  };
+  const list = q => getOpts().filter(o => o.grp || !q || norm(o.l).includes(q)).map(o => o.grp ? `<div class="grp">${esc(o.grp)}</div>` : `<label><input type="checkbox" value="${esc(o.v)}"${sel.has(o.v) ? " checked" : ""}>${o.h || esc(o.l)}</label>`).join("");
+  const open = () => {
+    const n = getOpts().filter(o => !o.grp).length;
+    pop.innerHTML = `<div class="ms-act"><a data-a="all">Tümünü seç</a><a data-a="none">Temizle</a></div>${n > 8 ? '<input class="search ms-q" placeholder="Ara">' : ""}<div class="ms-list">${list("") || '<span class="muted" style="font-size:12px">Seçenek yok</span>'}</div>`;
+    host.classList.add("open"); const q = pop.querySelector(".ms-q"); if (q) { q.oninput = () => pop.querySelector(".ms-list").innerHTML = list(norm(q.value)); q.focus(); }
+  };
+  btn.onclick = () => host.classList.contains("open") ? host.classList.remove("open") : open();
+  pop.addEventListener("change", e => { if (e.target.type !== "checkbox") return; if (e.target.checked) sel.add(e.target.value); else sel.delete(e.target.value); label(); onchange(); });
+  pop.addEventListener("click", e => { const a = e.target.dataset.a; if (!a) return; if (a === "none") sel.clear(); else getOpts().forEach(o => !o.grp && sel.add(o.v)); pop.querySelectorAll(".ms-list input").forEach(i => i.checked = sel.has(i.value)); label(); onchange(); });
+  document.addEventListener("click", e => { if (!host.contains(e.target)) host.classList.remove("open"); });
+  label();
+  return { get: () => sel, refresh: label, set: vs => { sel.clear(); vs.forEach(v => sel.add(v)); label(); } };
+}
+
+// =========================================================
+// RAPORLAR (genel): platform / mağaza / marka çoklu seçim, sekmeli tek tablo
+// =========================================================
+const rPlat = msel($("r-plat"), "Tüm platformlar", () => platforms.filter(p => SH.some(s => s[0] === p)).map(p => ({ v: p, l: pm(p).l, h: `${badge(p, 0)} ${esc(pm(p).l)}` })), () => { rShop.refresh(); renderReports(); });
+const rShop = msel($("r-shop"), "Tüm mağazalar", () => {
+  const ps = rPlat.get(), out = [];
+  for (const p of platforms) {
+    if (ps.size && !ps.has(p)) continue;
+    const idx = SH.map((x, i) => i).filter(i => SH[i][0] === p).sort((a, b) => SH[a][1].localeCompare(SH[b][1], "tr"));
+    if (!idx.length) continue; out.push({ grp: pm(p).l });
+    idx.forEach(i => out.push({ v: String(i), l: `${SH[i][1]} - ${pm(p).l}`, h: `${badge(p, 0)} ${esc(SH[i][1])}` }));
+  }
+  return out;
+}, () => renderReports());
+const rBrand = msel($("r-brand"), "Tüm markalar", () => brands.map(b => ({ v: b, l: b })), () => renderReports());
 function setRPeriod() { if ($("r-per").value === "custom") return; const [s, e] = period($("r-per").value); $("r-start").value = s; $("r-end").value = e; }
 setRPeriod();
 $("r-per").addEventListener("change", () => { setRPeriod(); renderReports(); });
 ["r-start", "r-end"].forEach(id => $(id).addEventListener("change", () => { $("r-per").value = "custom"; renderReports(); }));
-["r-shop", "r-brand"].forEach(id => $(id).addEventListener("change", renderReports));
 let rqT; $("r-q").addEventListener("input", () => { clearTimeout(rqT); rqT = setTimeout(renderReports, 200); });
 let rTab = "urun", lastTable = null;
 $("r-tabs").querySelectorAll("button").forEach(b => b.onclick = () => { rTab = b.dataset.t; $("r-tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderReports(); });
@@ -801,19 +1130,16 @@ function openProductReport(pi) { $("r-q").value = P[pi].sku || P[pi].name; $("r-
 
 function renderReports() {
   let s = $("r-start").value || dMin, e = $("r-end").value || TODAY; if (s > e) [s, e] = [e, s];
-  const sh = $("r-shop").value, fb = $("r-brand").value, q = $("r-q").value.trim();
-  const f = { brand: fb, q, plat: sh.startsWith("p:") ? sh.slice(2) : "", shop: sh.startsWith("s:") ? +sh.slice(2) : null };
+  const q = $("r-q").value.trim();
+  const f = { q, plats: rPlat.get(), shops: new Set([...rShop.get()].map(Number)), brands: rBrand.get() };
   const { T, byP, byB, byS, orderSet, cancelOrders } = lineAgg(s, e, f);
-  const days = daysBetween(s, e), gp = T.net - T.cost;
-  const keepAd = (pl, shp) => f.shop != null ? (pl === SH[f.shop][0] && shp === SH[f.shop][1]) : f.plat ? pl === f.plat : true;
-  const adm = adAlloc(s, e, keepAd), adTotal = [...adm.values()].reduce((a, x) => a + x.t, 0), narrowed = !!(fb || q);
-
+  const days = daysBetween(s, e), on = orderSet.size;
   $("r-kpis").innerHTML = [
     ["Ciro", TL(T.a), (T.usd ? `+ ${USD(T.usd)} Ozon · ` : "") + `${fmtD(s)} – ${fmtD(e)}`, "var(--s1)"],
-    ["Sipariş / adet", `${N(orderSet.size)} / ${N(T.q)}`, orderSet.size ? `Ort. sepet ${TL(T.a / orderSet.size)} · günde ${nf2.format(T.q / days)} adet` : "", "var(--s1)"],
-    ["Brüt kâr (tahmini)", TL(gp), T.net ? `Marj ${pct(gp / T.net)}` : "", "var(--good)"],
-    ["Reklam + kupon", TL(adTotal), adTotal ? `ACOS ${pct(adTotal / (T.a || NaN))}${narrowed ? " · mağaza toplamı" : ""}` : "Kayıt yok", "var(--warn)"],
-    ["Net kâr (tahmini)", TL(gp - adTotal), T.net ? `Marj ${pct((gp - adTotal) / T.net)}` : "", "var(--good)"],
+    ["Sipariş", N(on), `Günde ${nf2.format(on / days)}`, "var(--s1)"],
+    ["Satılan adet", N(T.q), `Günde ${nf2.format(T.q / days)}`, "var(--s1)"],
+    ["Sepet ortalaması", on ? TL(T.a / on) : "–", "Ciro ÷ sipariş", "var(--s2)"],
+    ["Ort. birim fiyat", T.tlq ? TL(T.a / T.tlq) : "–", "Ciro ÷ adet", "var(--s2)"],
   ].map(kpiHtml).join("");
 
   const sum = k => rows => rows.reduce((a, r) => a + (r[k] || 0), 0);
@@ -821,56 +1147,51 @@ function renderReports() {
   let cols, rows, opt, note = "";
   if (rTab === "urun") {
     rows = [...byP.values()].filter(x => x.q).map(x => { const p = P[x.pi], tlq = x.q - Object.values(x.plats).filter(v => v.usd && !v.a).reduce((a, v) => a + v.q, 0);
-      return { ...x, p, st: stockOf(p), avg: tlq ? x.a / tlq : null, profit: x.net - x.cost }; });
+      return { ...x, p, st: stockOf(p), avg: tlq ? x.a / tlq : null }; });
     cols = [
       { h: "Ürün", cls: "pname", v: r => r.p.name, x: r => `${r.p.sku} — ${r.p.name}`, f: r => `<div style="display:flex;gap:10px;align-items:center">${img(r.p)}<div><b>${esc(r.p.name)}</b><span class="muted" style="font-size:12px">${esc(r.p.sku)} · ${esc(r.p.brand)}</span></div></div>` },
-      { h: "Alış", num: 1, v: r => r.p.buy, f: r => r.p.buy != null ? TL(r.p.buy) : "–" },
+      { h: "Marka", v: r => r.p.brand, f: r => esc(r.p.brand) },
       { h: "Ort. satış", num: 1, v: r => r.avg, f: r => r.avg != null ? `<b>${TL(r.avg)}</b>` : (r.usd ? USD(r.usd / r.q) : "–") },
       { h: "Adet", num: 1, v: r => r.q, f: r => `<b>${N(r.q)}</b>`, sum: rows => N(sum("q")(rows)) },
       { h: "Ciro", num: 1, v: r => r.a, f: r => cell(TL(r.a), r.usd ? "+ " + USD(r.usd) : ""), sum: rows => TL(sum("a")(rows)) },
+      { h: "Pay", num: 1, pct: 1, v: r => r.a / (T.a || 1), f: r => pct(r.a / (T.a || 1)) },
       { h: "Platformlar (adet · ort. fiyat)", v: r => Object.keys(r.plats).length,
         x: r => Object.entries(r.plats).map(([k, v]) => `${pm(k).l}: ${v.q} adet ${v.a ? (v.a / v.q).toFixed(2) + " TL" : v.usd ? (v.usd / v.q).toFixed(2) + " USD" : ""}`).join(" | "),
         f: r => `<div class="pbreak">${Object.entries(r.plats).sort((a, b) => b[1].q - a[1].q).map(([k, v]) => `<div>${badge(k, 0)}<b>${N(v.q)}</b> · ${v.a ? TL(v.a / v.q) : v.usd ? USD(v.usd / v.q) : "–"}</div>`).join("")}</div>` },
       { h: "Stok", num: 1, v: r => r.st, f: r => r.st == null ? "–" : `<span title="${esc(W.map((w, i) => `${w}: ${r.p.stock[i]}`).join(" · "))}" style="color:${r.st <= 0 ? "var(--bad)" : "inherit"}">${N(r.st)}</span>` },
-      { h: "Brüt kâr", num: 1, v: r => r.p.buy == null ? null : r.profit, f: r => r.p.buy == null || !r.a ? "–" : cell(`<span style="color:${r.profit < 0 ? "var(--bad)" : "inherit"}">${TL(r.profit)}</span>`, r.net ? pct(r.profit / r.net) : ""), sum: rows => TL(rows.reduce((a, r) => a + (r.p.buy == null ? 0 : r.profit), 0)) },
     ];
-    opt = { sort: 4 }; note = "Ort. satış = satış tutarı ÷ adet (indirim sonrası, KDV dahil). Brüt kâr = KDV hariç satış − alış × adet (komisyon, kargo, reklam hariç). Stok üzerine gelince depo dağılımı görünür.";
+    opt = { sort: 4 }; note = "Ort. satış = satış tutarı ÷ adet (indirim sonrası, KDV dahil). Stok üzerine gelince depo dağılımı görünür.";
   } else if (rTab === "marka") {
-    rows = [...byB.values()].filter(x => x.q).map(x => ({ ...x, n: x.orders.size, profit: x.net - x.cost }));
+    rows = [...byB.values()].filter(x => x.q).map(x => ({ ...x, n: x.orders.size }));
     cols = [
       { h: "Marka", v: r => r.b },
       { h: "Sipariş", num: 1, v: r => r.n, f: r => N(r.n) },
       { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: rows => N(sum("q")(rows)) },
       { h: "Ciro", num: 1, v: r => r.a, f: r => TL(r.a), sum: rows => TL(sum("a")(rows)) },
-      { h: "Pay", num: 1, v: r => r.a / (T.a || 1), f: r => pct(r.a / (T.a || 1)) },
+      { h: "Pay", num: 1, pct: 1, v: r => r.a / (T.a || 1), f: r => pct(r.a / (T.a || 1)) },
       { h: "Ort. fiyat", num: 1, v: r => r.q ? r.a / r.q : 0, f: r => r.q ? TL(r.a / r.q) : "–" },
-      { h: "Brüt kâr", num: 1, v: r => r.profit, f: r => TL(r.profit), sum: rows => TL(sum("profit")(rows)) },
     ];
     opt = { sort: 3 };
   } else if (rTab === "magaza") {
-    const m = new Map();
-    for (const x of byS.values()) { const [pl, shp] = SH[x.s], k = storeKey(pl, shp), r = m.get(k) || { pl, sh: shp, n: 0, q: 0, a: 0, usd: 0, net: 0, cost: 0, ad: 0, adv: ADF.map(() => 0) }; r.n += x.orders.size; r.q += x.q; r.a += x.a; r.usd += x.usd; r.net += x.net; r.cost += x.cost; m.set(k, r); }
-    for (const [k, x] of adm) { const r = m.get(k) || { pl: x.pl, sh: x.sh, n: 0, q: 0, a: 0, usd: 0, net: 0, cost: 0, ad: 0, adv: ADF.map(() => 0) }; r.ad += x.t; x.v.forEach((v, i) => r.adv[i] += v); m.set(k, r); }
-    rows = [...m.values()].filter(r => r.q || r.ad).map(r => ({ ...r, gp: r.net - r.cost, np: r.net - r.cost - r.ad }));
+    rows = [...byS.values()].filter(x => x.q).map(x => ({ ...x, pl: SH[x.s][0], sh: SH[x.s][1], n: x.orders.size }));
     cols = [
-      { h: "Mağaza", v: r => storeLabel(r.pl, r.sh), f: r => r.pl === "genel" ? esc(r.sh) : `<span style="display:inline-flex;gap:8px;align-items:center">${badge(r.pl, 0)}${esc(r.sh)}</span>` },
+      { h: "Mağaza", v: r => `${r.sh} - ${pm(r.pl).l}`, f: r => `<span style="display:inline-flex;gap:8px;align-items:center">${badge(r.pl, 0)}${esc(r.sh)}</span>` },
+      { h: "Platform", v: r => pm(r.pl).l },
       { h: "Sipariş", num: 1, v: r => r.n, f: r => N(r.n), sum: rows => N(sum("n")(rows)) },
       { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: rows => N(sum("q")(rows)) },
       { h: "Ciro", num: 1, v: r => r.a + r.usd * 1e-4, x: r => r.a, f: r => r.usd && !r.a ? USD(r.usd) : TL(r.a), sum: rows => TL(sum("a")(rows)) },
-      { h: "Reklam + kupon", num: 1, v: r => r.ad, f: r => r.ad ? `<span title="${esc(ADF.map((d, i) => r.adv[i] ? `${d[1]}: ${nf2.format(r.adv[i])} ₺` : "").filter(Boolean).join("\n"))}">${TL(r.ad)}</span>` : "–", sum: rows => TL(sum("ad")(rows)) },
-      { h: "ACOS", num: 1, v: r => r.a && r.ad ? r.ad / r.a : null, f: r => r.a && r.ad ? `<span class="tag ${r.ad / r.a > .2 ? "bad" : r.ad / r.a > .1 ? "warn" : "good"}">${pct(r.ad / r.a)}</span>` : "–", sum: rows => { const a = sum("a")(rows), d = sum("ad")(rows); return a && d ? pct(d / a) : "–"; } },
-      { h: "Brüt kâr", num: 1, v: r => r.gp, f: r => r.a ? TL(r.gp) : "–", sum: rows => TL(sum("gp")(rows)) },
-      { h: "Net kâr", num: 1, v: r => r.np, f: r => `<b style="color:${r.np < 0 ? "var(--bad)" : "inherit"}">${TL(r.np)}</b>`, sum: rows => TL(sum("np")(rows)) },
+      { h: "Pay", num: 1, pct: 1, v: r => r.a / (T.a || 1), f: r => pct(r.a / (T.a || 1)) },
+      { h: "Sepet ort.", num: 1, v: r => r.n && r.a ? r.a / r.n : null, f: r => r.n && r.a ? TL(r.a / r.n) : "–" },
+      { h: "Ort. birim fiyat", num: 1, v: r => r.q && r.a ? r.a / r.q : null, f: r => r.q && r.a ? TL(r.a / r.q) : "–" },
     ];
-    opt = { sort: 3 };
-    note = "Reklam tutarının üzerine gelince kalem dağılımı görünür. Aylık/haftalık girilen giderler seçilen tarihlere gün oranında dağıtılır." + (narrowed ? " Marka/ürün filtresi reklam tutarına uygulanmaz." : "") + " Net kâr = brüt kâr − reklam ve kupon (komisyon, kargo hariç).";
+    opt = { sort: 4 };
   } else {
     rows = [...byP.values()].filter(x => x.cq).map(x => ({ ...x, p: P[x.pi] }));
     cols = [
       { h: "Ürün", cls: "pname", v: r => r.p.name, x: r => `${r.p.sku} — ${r.p.name}`, f: r => `<div style="display:flex;gap:10px;align-items:center">${img(r.p)}<div><b>${esc(r.p.name)}</b><span class="muted" style="font-size:12px">${esc(r.p.sku)}</span></div></div>` },
       { h: "İptal adet", num: 1, v: r => r.cq, f: r => N(r.cq), sum: rows => N(sum("cq")(rows)) },
       { h: "İptal tutarı", num: 1, v: r => r.ca, f: r => TL(r.ca), sum: rows => TL(sum("ca")(rows)) },
-      { h: "İptal oranı", num: 1, v: r => r.cq / ((r.q + r.cq) || 1), f: r => pct(r.cq / ((r.q + r.cq) || 1)) },
+      { h: "İptal oranı", num: 1, pct: 1, v: r => r.cq / ((r.q + r.cq) || 1), f: r => pct(r.cq / ((r.q + r.cq) || 1)) },
     ];
     opt = { sort: 1 }; note = `${N(cancelOrders.size)} siparişte iptal var. İptaller ciro ve adetlere dahil edilmez.`;
   }
@@ -878,24 +1199,11 @@ function renderReports() {
   lastTable = { cols, rows: sorted, name: rTab, s, e };
   $("r-note").textContent = note;
 }
-
-$("r-csv").onclick = () => {
-  if (!lastTable || !lastTable.rows.length) return;
-  const strip = h => String(h).replace(/<[^>]*>/g, "");
-  const cols = lastTable.cols.filter(c => c.v || c.x);
-  const val = v => typeof v === "number" ? (isFinite(v) ? String(Math.round(v * 100) / 100).replace(".", ",") : "") : (v ?? "");
-  const head = cols.map(c => strip(c.h));
-  const rows = lastTable.rows.map(r => cols.map(c => val((c.x || c.v)(r))));
-  const csv = "﻿" + [head, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `rapor-${lastTable.name}_${lastTable.s}_${lastTable.e}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
+$("r-csv").onclick = () => { if (lastTable && lastTable.rows.length) tableXlsx(lastTable.cols, lastTable.rows, `rapor-${lastTable.name}_${lastTable.s}_${lastTable.e}`, "Genel rapor"); };
 
 // =========================================================
 // SATIŞ RAPORLARI — platform / marka (mağaza) / ürün bazlı
 // =========================================================
-const prodLabel = i => `${P[i].sku} — ${P[i].name}`;
-const labelToPi = new Map(P.map((p, i) => [prodLabel(i), i]));
 function fillShopSelect(sel, withPlat = true) {
   const byPlat = {};
   SH.forEach((s, i) => (byPlat[s[0]] ||= []).push(i));
@@ -909,17 +1217,17 @@ function fillShopSelect(sel, withPlat = true) {
 }
 const shopMatch = (v, oi) => !v || (v.startsWith("p:") ? oPlat[oi] === v.slice(2) : O[oi][1] === +v.slice(2));
 const shopTitle = i => `${SH[i][1]} - ${pm(SH[i][0]).l}`;
-// gruplu başlıklı tablo (iki satır başlık)
+// gruplu başlıklı tablo (iki satır başlık, kenarlıklı)
 const gState = {}, gLast = {};
 function gtable(el, groups, rows, opt = {}) {
   const host = $(el), cols = groups.flatMap(g => g.cols);
   const st = gState[el] || (gState[el] = { k: opt.sort || null, dir: opt.dir || "desc" });
-  gLast[el] = { groups, rows: [], name: opt.name || el };
+  gLast[el] = { groups, rows: [], name: opt.name || el, total: opt.total };
   if (!rows.length) { host.innerHTML = `<div class="empty">${opt.empty || "Bu filtrelerde veri yok."}</div>`; return rows; }
   if (opt.sortable !== false && st.k) { const c = cols.find(c => c.k === st.k); if (c && c.v) rows = rows.slice().sort((a, b) => { let x = c.v(a), y = c.v(b); if (x == null) x = -Infinity; if (y == null) y = -Infinity; const r = typeof x === "string" ? x.localeCompare(y, "tr") : x - y; return st.dir === "asc" ? r : -r; }); }
   gLast[el].rows = rows;
   let h = '<table class="gt"><thead><tr>' + groups.map(g => `<th colspan="${g.cols.length}" class="gh ${g.cls || ""}">${g.h || ""}</th>`).join("") + "</tr><tr>" +
-    cols.map(c => `<th class="${c.num ? "num" : ""} ${c.cls || ""}" data-k="${c.k || ""}" ${c.k && st.k === c.k ? `data-dir="${st.dir}"` : ""} ${c.k && opt.sortable !== false ? "" : 'style="cursor:default"'}>${c.h}</th>`).join("") + "</tr></thead><tbody>";
+    cols.map(c => `<th class="${c.num ? "num" : ""} ${c.cls || ""}" data-k="${c.k || ""}" ${c.k && st.k === c.k ? `data-dir="${st.dir}"` : ""} ${c.k && opt.sortable !== false ? "" : 'style="cursor:default"'}${c.title ? ` title="${esc(c.title)}"` : ""}>${c.h}</th>`).join("") + "</tr></thead><tbody>";
   for (const r of rows) h += "<tr>" + cols.map(c => { const bg = c.bg ? c.bg(r) : ""; return `<td class="${c.num ? "num" : ""} ${c.cls || ""}"${bg ? ` style="background:${bg}"` : ""}>${c.f ? c.f(r) : esc(c.v(r))}</td>`; }).join("") + "</tr>";
   h += "</tbody>";
   if (opt.total) h += "<tfoot><tr>" + cols.map((c, i) => `<td class="${c.num ? "num" : ""} ${c.cls || ""}">${i === 0 ? "Toplam" : c.sum ? c.sum(rows) : ""}</td>`).join("") + "</tr></tfoot>";
@@ -931,18 +1239,8 @@ function gtable(el, groups, rows, opt = {}) {
   });
   return rows;
 }
-function gtableCsv(el, file) {
-  const t = gLast[el]; if (!t || !t.rows.length) return;
-  const strip = h => String(h).replace(/<[^>]*>/g, "").trim();
-  const head = [], fns = [];
-  t.groups.forEach(g => g.cols.forEach(c => { if (!c.v && !c.x) return; head.push(strip((g.h ? g.h + " " : "") + c.h)); fns.push(c.x || c.v); }));
-  const val = v => typeof v === "number" ? (isFinite(v) ? String(Math.round(v * 100) / 100).replace(".", ",") : "") : (v ?? "");
-  const csv = "﻿" + [head, ...t.rows.map(r => fns.map(f => val(f(r))))].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = file + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 const bucketOf = (d, gran) => gran === "day" ? d : gran === "month" ? d.slice(0, 7) : addDays(d, -((new Date(d + "T00:00:00").getDay() + 6) % 7));
-const bucketLabel = (k, gran) => gran === "day" ? `${fmtD(k)} <span class="muted">${["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"][new Date(k + "T00:00:00").getDay()]}</span>` : gran === "month" ? `${AY[+k.slice(5) - 1]} ${k.slice(0, 4)}` : `${fmtD(k).slice(0, 5)} – ${fmtD(addDays(k, 6)).slice(0, 5)}`;
+const bucketLabel = (k, gran) => gran === "day" ? fmtD(k) : gran === "month" ? `${AY[+k.slice(5) - 1]} ${k.slice(0, 4)}` : `${fmtD(k).slice(0, 5)} – ${fmtD(addDays(k, 6)).slice(0, 5)}`;
 const shade = (x, max) => x > 0 ? `rgba(26,160,83,${(0.06 + 0.32 * Math.min(1, x / (max || 1))).toFixed(3)})` : "";
 
 // ---- platform bazlı / marka bazlı (satır: gün/hafta/ay, sütun: platform ya da mağaza)
@@ -956,13 +1254,13 @@ function matrixPage(id, mode, P0) {   // P0: sp | sm
       <label>Gruplama <select id="${P0}-gran"><option value="day">Günlük</option><option value="week">Haftalık</option><option value="month">Aylık</option></select></label>
       <label>Marka <select id="${P0}-brand">${mode === "platform" ? '<option value="">Tüm markalar</option>' : ""}</select></label>
       ${mode === "platform" ? "" : `<label>Platform <select id="${P0}-plat"><option value="">Tüm platformlar</option></select></label>`}
-      <button class="btn" id="${P0}-csv" type="button" style="margin-left:auto">Excel'e aktar (CSV)</button>
+      <button class="btn" id="${P0}-csv" type="button" style="margin-left:auto">Excel'e aktar</button>
     </div>
     <div class="kpis" id="${P0}-kpis"></div>
+    <div class="cards mboxes" id="${P0}-boxes" style="margin-bottom:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
     <div class="card"><div class="card-h"><h2 id="${P0}-title"></h2><span class="muted" style="font-size:12px" id="${P0}-note"></span></div><div class="tbl-wrap" id="${P0}-table" style="max-height:none"></div></div>
     <div class="grid2"><div class="card"><div class="card-h"><h2>Ciro payı</h2></div><div id="${P0}-share"></div></div>
     <div class="card"><div class="card-h"><h2>Adet payı</h2></div><div id="${P0}-qshare"></div></div></div>`;
-  // markalar: ciroya göre sıralı
   const bAll = new Map(); for (const l of L) if (!l[4]) bAll.set(P[l[1]].brand, (bAll.get(P[l[1]].brand) || 0) + l[3]);
   [...brands].sort((a, b) => (bAll.get(b) || 0) - (bAll.get(a) || 0)).forEach(b => $(P0 + "-brand").add(new Option(b, b)));
   if (mode !== "platform") platforms.forEach(p => $(P0 + "-plat").add(new Option(pm(p).l, p)));
@@ -973,7 +1271,7 @@ function matrixPage(id, mode, P0) {   // P0: sp | sm
   $(P0 + "-per").addEventListener("change", () => { setPer(); const v = $(P0 + "-per").value; $(P0 + "-gran").value = ["year", "all"].includes(v) ? "month" : ["month", "lastmonth", "30"].includes(v) ? "day" : $(P0 + "-gran").value; rr(); });
   [P0 + "-start", P0 + "-end"].forEach(x => $(x).addEventListener("change", () => { $(P0 + "-per").value = "custom"; rr(); }));
   [P0 + "-gran", P0 + "-brand", P0 + "-plat"].forEach(x => $(x) && $(x).addEventListener("change", rr));
-  $(P0 + "-csv").onclick = () => gtableCsv(P0 + "-table", `${mode}-bazli-satis_${$(P0 + "-start").value}_${$(P0 + "-end").value}`);
+  $(P0 + "-csv").onclick = () => gtableXlsx(P0 + "-table", `${mode}-bazli-satis_${$(P0 + "-start").value}_${$(P0 + "-end").value}`, mode === "platform" ? "Platform bazlı satış" : ($(P0 + "-brand").value || "Marka") + " satış");
 }
 function renderMatrix(P0, mode) {
   let s = $(P0 + "-start").value || dMin, e = $(P0 + "-end").value || TODAY; if (s > e) [s, e] = [e, s];
@@ -981,10 +1279,14 @@ function renderMatrix(P0, mode) {
   const keyOf = oi => mode === "platform" ? oPlat[oi] : O[oi][1];
   const buckets = []; { let last = null; for (let d = s; d <= e && buckets.length < 1000; d = addDays(d, 1)) { const b = bucketOf(d, gran); if (b !== last) { buckets.push(b); last = b; } } }
   const cell = new Map(buckets.map(b => [b, { a: 0, q: 0, tlq: 0, by: new Map() }])), colT = new Map(), T = { a: 0, q: 0, tlq: 0, usd: 0, orders: new Set() };
+  const [ps, pe] = prevRange(s, e), pT = { a: 0, q: 0, tlq: 0, orders: new Set() }, pCol = new Map();
   for (const l of L) {
-    if (l[4]) continue; const oi = l[0], d = oDay[oi]; if (d < s || d > e) continue;
+    if (l[4]) continue; const oi = l[0], d = oDay[oi];
+    const cur = d >= s && d <= e, prev = d >= ps && d <= pe; if (!cur && !prev) continue;
     const p = P[l[1]]; if (fb && p.brand !== fb) continue; if (fpl && oPlat[oi] !== fpl) continue;
-    const k = keyOf(oi), row = cell.get(bucketOf(d, gran)); if (!row) continue;
+    const k = keyOf(oi);
+    if (prev) { const c = pCol.get(k) || { a: 0, q: 0 }; c.q += l[2]; pT.q += l[2]; pT.orders.add(oi); if (l[5]) { c.a += l[3]; pT.a += l[3]; pT.tlq += l[2]; } pCol.set(k, c); continue; }
+    const row = cell.get(bucketOf(d, gran)); if (!row) continue;
     const c = row.by.get(k) || { a: 0, usd: 0, q: 0 }, ct = colT.get(k) || { a: 0, usd: 0, q: 0 };
     c.q += l[2]; ct.q += l[2]; row.q += l[2]; T.q += l[2]; T.orders.add(oi);
     if (l[5]) { c.a += l[3]; ct.a += l[3]; row.a += l[3]; row.tlq += l[2]; T.a += l[3]; T.tlq += l[2]; } else { c.usd += l[3]; ct.usd += l[3]; T.usd += l[3]; }
@@ -993,29 +1295,35 @@ function renderMatrix(P0, mode) {
   const keys = [...colT.keys()].sort((a, b) => (colT.get(b).a + colT.get(b).usd * 1e-3) - (colT.get(a).a + colT.get(a).usd * 1e-3));
   const label = k => mode === "platform" ? `${badge(k, 0)} ${esc(pm(k).l)}` : `${badge(SH[k][0], 0)} ${esc(shopTitle(k))}`;
   const plain = k => mode === "platform" ? pm(k).l : shopTitle(k);
+  const days = daysBetween(s, e);
   $(P0 + "-title").textContent = mode === "platform" ? `Platform bazlı satış${fb ? " — " + fb : ""}` : `${fb || "Marka"} — mağaza bazlı satış`;
-  $(P0 + "-note").textContent = `${fmtD(s)} – ${fmtD(e)} · iptaller hariç, ciro KDV dahil` + (T.usd ? " · Ozon ($) TL toplamına katılmaz" : "");
-  const days = daysBetween(s, e), top = keys[0];
+  $(P0 + "-note").textContent = `${fmtD(s)} – ${fmtD(e)} · değişimler önceki ${days} güne göre (${fmtD(ps)} – ${fmtD(pe)}) · iptaller hariç, ciro KDV dahil` + (T.usd ? " · Ozon ($) TL toplamına katılmaz" : "");
+  const on = T.orders.size, pon = pT.orders.size, vs = " önceki döneme göre";
   $(P0 + "-kpis").innerHTML = [
-    ["Ciro", TL(T.a), (T.usd ? `+ ${USD(T.usd)} · ` : "") + `Günde ${TL(T.a / days)}`, "var(--s1)"],
-    ["Adet", N(T.q), `Günde ${nf2.format(T.q / days)}`, "var(--s1)"],
-    ["Ort. birim fiyat", T.tlq ? TL(T.a / T.tlq) : "–", "Ciro ÷ adet", "var(--s1)"],
-    ["Sipariş", N(T.orders.size), T.orders.size ? `Ort. sepet ${TL(T.a / T.orders.size)}` : "", "var(--s1)"],
-    [mode === "platform" ? "En çok satan platform" : "En çok satan mağaza", top != null ? esc(plain(top)) : "–", top != null ? `Ciro payı ${pct(colT.get(top).a / (T.a || 1))}` : "", "var(--good)"],
+    ["Ciro", TL(T.a) + chg(T.a, pT.a), (T.usd ? `+ ${USD(T.usd)} · ` : "") + `Önceki: ${TL(pT.a)}`, "var(--s1)"],
+    ["Adet", N(T.q) + chg(T.q, pT.q), `Önceki: ${N(pT.q)} · günde ${nf2.format(T.q / days)}`, "var(--s1)"],
+    ["Ort. birim fiyat", (T.tlq ? TL(T.a / T.tlq) : "–") + (T.tlq && pT.tlq ? chg(T.a / T.tlq, pT.a / pT.tlq) : ""), "Ciro ÷ adet" + vs, "var(--s2)"],
+    ["Sipariş", N(on) + chg(on, pon), `Önceki: ${N(pon)}`, "var(--s2)"],
+    ["Sepet ortalaması", (on ? TL(T.a / on) : "–") + (on && pon ? chg(T.a / on, pT.a / pon) : ""), "Ciro ÷ sipariş" + vs, "var(--good)"],
   ].map(kpiHtml).join("");
+  // kutu bazlı: her platform / mağaza için ciro, pay ve değişim
+  $(P0 + "-boxes").innerHTML = keys.map(k => { const c = colT.get(k), p = pCol.get(k) || { a: 0, q: 0 }, isUsd = c.usd && !c.a;
+    return `<div class="pc">${badge(mode === "platform" ? k : SH[k][0], 0)}<div style="min-width:0"><div class="sub" style="font-size:12px;color:var(--text-2)">${esc(plain(k))}</div>` +
+      `<div class="v">${isUsd ? USD(c.usd) : TL(c.a)}${isUsd ? "" : chg(c.a, p.a)}</div>` +
+      `<div class="sub">Pay ${isUsd ? "–" : pct(c.a / (T.a || 1))} · ${N(c.q)} adet ${chg(c.q, p.q).replace('margin-left:6px', 'margin-left:2px')}</div></div></div>`; }).join("");
   const rows = buckets.map(b => ({ b, ...cell.get(b) }));
-  const maxShare = 1, money = (c, k) => c.usd && !c.a ? USD(c.usd) : (c.a ? TL(c.a) : '<span class="muted">–</span>');
+  const money = c => c.usd && !c.a ? USD(c.usd) : (c.a ? TL(c.a) : '<span class="muted">–</span>');
   const groups = [
-    { h: "", cols: [{ h: gran === "day" ? "Tarih" : gran === "week" ? "Hafta" : "Ay", v: r => r.b, x: r => bucketLabel(r.b, gran).replace(/<[^>]*>/g, ""), f: r => bucketLabel(r.b, gran), cls: "stick" }] },
+    { h: "", cols: [{ h: gran === "day" ? "Tarih" : gran === "week" ? "Hafta" : "Ay", v: r => r.b, x: r => bucketLabel(r.b, gran), f: r => bucketLabel(r.b, gran), cls: "stick" }] },
     { h: mode === "platform" ? "Tüm platformlar toplam" : "Tüm satıcılar toplam", cls: "g-tot", cols: [
       { h: "Ciro", num: 1, v: r => r.a, f: r => `<b>${TL(r.a)}</b>`, sum: () => `<b>${TL(T.a)}</b>` },
       { h: "Adet", num: 1, v: r => r.q, f: r => N(r.q), sum: () => N(T.q) },
-      { h: "Ort. birim fiyat", num: 1, v: r => r.tlq ? r.a / r.tlq : null, f: r => r.tlq ? TL(r.a / r.tlq) : "–", sum: () => T.tlq ? TL(T.a / T.tlq) : "–" },
+      { h: "Ort. birim fiyat", num: 1, noadd: 1, tot: () => T.tlq ? T.a / T.tlq : null, v: r => r.tlq ? r.a / r.tlq : null, f: r => r.tlq ? TL(r.a / r.tlq) : "–", sum: () => T.tlq ? TL(T.a / T.tlq) : "–" },
     ] },
-    ...keys.map((k, gi) => ({ h: label(k), cls: "g-" + (gi % 2), cols: [
-      { h: "Ciro", num: 1, v: r => { const c = r.by.get(k); return c ? c.a || c.usd : 0; }, f: r => { const c = r.by.get(k); return c ? money(c, k) : '<span class="muted">–</span>'; }, sum: () => money(colT.get(k), k) },
+    ...keys.map((k, gi) => ({ h: label(k), xh: plain(k), cls: "g-" + (gi % 2), cols: [
+      { h: "Ciro", num: 1, v: r => { const c = r.by.get(k); return c ? c.a || c.usd : 0; }, f: r => { const c = r.by.get(k); return c ? money(c) : '<span class="muted">–</span>'; }, sum: () => money(colT.get(k)) },
       { h: "Adet", num: 1, v: r => r.by.get(k)?.q || 0, f: r => N(r.by.get(k)?.q || 0), sum: () => N(colT.get(k).q) },
-      { h: "% ciro", num: 1, v: r => { const c = r.by.get(k); return c && r.a ? c.a / r.a : 0; }, bg: r => { const c = r.by.get(k); return c && r.a ? shade(c.a / r.a, maxShare) : ""; }, f: r => { const c = r.by.get(k); return c && c.a && r.a ? pct(c.a / r.a) : (c && c.usd ? "$" : "%0"); }, sum: () => colT.get(k).a && T.a ? pct(colT.get(k).a / T.a) : "–" },
+      { h: "% ciro", num: 1, pct: 1, tot: () => T.a ? colT.get(k).a / T.a : null, v: r => { const c = r.by.get(k); return c && r.a ? c.a / r.a : 0; }, bg: r => { const c = r.by.get(k); return c && r.a ? shade(c.a / r.a, 1) : ""; }, f: r => { const c = r.by.get(k); return c && c.a && r.a ? pct(c.a / r.a) : (c && c.usd ? "$" : "%0"); }, sum: () => colT.get(k).a && T.a ? pct(colT.get(k).a / T.a) : "–" },
     ] })),
   ];
   gtable(P0 + "-table", groups, rows, { sortable: false, total: true, empty: "Bu dönemde satış yok.", name: P0 });
@@ -1023,7 +1331,9 @@ function renderMatrix(P0, mode) {
   hbars(P0 + "-qshare", keys.map(k => ({ k: label(k), v: colT.get(k).q })), v => N(v) + " adet");
 }
 
-// ---- ürün bazlı satış adetleri (son 3 gün, son 7 gün, aylar/çeyrekler, mağaza toplamları)
+// ---- ürün bazlı satış adetleri (son 3 gün, son 7 gün, aylar/çeyrekler, aylık değişim, yıl toplamı)
+const PU_COLS = [["img", "Resim"], ["days", "Son günler"], ["months", "Aylar"], ["chg", "Aylık değişim %"], ["total", "Yıl toplamı"]];
+const puCols = (() => { let v = null; try { v = JSON.parse(store.get("pu-cols")); } catch (e) {} return { img: 1, days: 1, months: 1, chg: 0, total: 1, ...(v || {}) }; })();
 {
   const years = [...new Set([...O.map(o => o[0].slice(0, 4)), TODAY.slice(0, 4)])].sort().reverse();
   years.forEach(y => $("pu-year").add(new Option(y, y)));
@@ -1036,74 +1346,89 @@ function renderMatrix(P0, mode) {
   $("pu-prod").addEventListener("change", renderProductSales);
   $("pu-prod").addEventListener("input", () => { if (!$("pu-prod").value || labelToPi.has($("pu-prod").value)) renderProductSales(); });
   $("pu-prod-clear").onclick = () => { $("pu-prod").value = ""; renderProductSales(); };
-  $("pu-csv").onclick = () => gtableCsv("pu-table", `urun-bazli-satis_${$("pu-year").value}`);
+  $("pu-csv").onclick = () => gtableXlsx("pu-table", `urun-bazli-satis_${$("pu-year").value}`, `Ürün bazlı satış ${$("pu-year").value}`);
+  const seg = $("pu-colsel");
+  seg.innerHTML = PU_COLS.map(([k, l]) => `<button class="btn sm" type="button" data-k="${k}" aria-pressed="${!!puCols[k]}">${l}</button>`).join("");
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => { puCols[b.dataset.k] = puCols[b.dataset.k] ? 0 : 1; b.setAttribute("aria-pressed", !!puCols[b.dataset.k]); store.set("pu-cols", JSON.stringify(puCols)); renderProductSales(); });
 }
 const QTR = [["Q4", [12, 11, 10]], ["Q3", [9, 8, 7]], ["Q2", [6, 5, 4]], ["Q1", [3, 2, 1]]];
 function renderProductSales() {
   const y = $("pu-year").value, sh = $("pu-shop").value, fb = $("pu-brand").value, q = norm($("pu-q").value.trim());
   const d3 = [TODAY, addDays(TODAY, -1), addDays(TODAY, -2)], d7 = addDays(TODAY, -6);
-  const rows = new Map(), shopsUsed = new Map(), monthAgg = {};
+  const curM = TODAY.slice(0, 7), prevOfCur = ymAdd(curM, -1), dayN = +TODAY.slice(8, 10), decPrev = `${+y - 1}-12`;
+  const rows = new Map(), monthAgg = {};
   const selPi = labelToPi.get($("pu-prod").value);
+  const mk = (pi, p) => ({ pi, p, d: [0, 0, 0], w: 0, m: Array(13).fill(0), t: 0, dec: 0, pp: 0 });
   for (const l of L) {
     if (l[4]) continue; const oi = l[0], d = oDay[oi];
     if (!shopMatch(sh, oi)) continue;
     const pi = l[1], p = P[pi]; if (fb && p.brand !== fb) continue;
     if (q && !norm(p.name + " " + p.sku + " " + p.barcode).includes(q)) continue;
-    const inYear = d.slice(0, 4) === y, recent = d >= d7 && d <= TODAY;
-    // grafik: seçili ürün (yoksa filtredeki tüm ürünler), seçili yıl, aylık adet + ortalama fiyat
+    const ym = d.slice(0, 7), inYear = d.slice(0, 4) === y, recent = d >= d7 && d <= TODAY, isDec = ym === decPrev, isPP = ym === prevOfCur && +d.slice(8, 10) <= dayN;
     if (inYear && (selPi == null || selPi === pi)) { const m = +d.slice(5, 7), x = monthAgg[m] ||= { q: 0, a: 0, tlq: 0 }; x.q += l[2]; if (l[5]) { x.a += l[3]; x.tlq += l[2]; } }
-    if (!inYear && !recent) continue;
-    const r = rows.get(pi) || { pi, p, d: [0, 0, 0], w: 0, m: Array(13).fill(0), st: new Map(), t: 0 };
+    if (!inYear && !recent && !isDec && !isPP) continue;
+    const r = rows.get(pi) || mk(pi, p);
     if (recent) { r.w += l[2]; const k = d3.indexOf(d); if (k >= 0) r.d[k] += l[2]; }
-    if (inYear) { r.m[+d.slice(5, 7)] += l[2]; r.t += l[2]; const si = O[oi][1]; r.st.set(si, (r.st.get(si) || 0) + l[2]); shopsUsed.set(si, (shopsUsed.get(si) || 0) + l[2]); }
+    if (inYear) { r.m[+d.slice(5, 7)] += l[2]; r.t += l[2]; }
+    if (isDec) r.dec += l[2];
+    if (isPP) r.pp += l[2];
     rows.set(pi, r);
   }
-  if ($("pu-all").checked) P.forEach((p, pi) => { if (p.id == null || rows.has(pi)) return; if (fb && p.brand !== fb) return; if (q && !norm(p.name + " " + p.sku + " " + p.barcode).includes(q)) return; rows.set(pi, { pi, p, d: [0, 0, 0], w: 0, m: Array(13).fill(0), st: new Map(), t: 0 }); });
-  const list = [...rows.values()].filter(r => r.p.id != null || r.t || r.w);
-  const shopsCols = [...shopsUsed.keys()].sort((a, b) => shopsUsed.get(b) - shopsUsed.get(a));
+  const all = $("pu-all").checked;
+  if (all) P.forEach((p, pi) => { if (p.id == null || rows.has(pi)) return; if (fb && p.brand !== fb) return; if (q && !norm(p.name + " " + p.sku + " " + p.barcode).includes(q)) return; rows.set(pi, mk(pi, p)); });
+  const list = [...rows.values()].filter(r => r.t || r.w || (all && r.p.id != null));
   $("pu-count").textContent = `${list.length} ürün · ${y} toplamı ${N(list.reduce((a, r) => a + r.t, 0))} adet`;
-  const curM = TODAY.slice(0, 7), dataStart = dMin.slice(0, 7);
+  const dataStart = dMin.slice(0, 7);
   const mState = m => { const ym = `${y}-${String(m).padStart(2, "0")}`; return ym > curM ? "future" : ym < dataStart ? "nodata" : "ok"; };
+  // aylık değişim: önceki aya göre (içinde bulunulan ay için önceki ayın aynı günlerine göre)
+  const mChg = (r, m) => {
+    const ym = `${y}-${String(m).padStart(2, "0")}`, pym = ymAdd(ym, -1);
+    if (mState(m) !== "ok" || pym < dataStart) return null;
+    const prev = ym === curM ? r.pp : m === 1 ? r.dec : r.m[m - 1];
+    return ratio(r.m[m], prev);
+  };
   const maxM = Math.max(1, ...list.flatMap(r => r.m.slice(1))), maxD = Math.max(1, ...list.flatMap(r => r.d)), maxW = Math.max(1, ...list.map(r => r.w));
   const sumF = f => rows => N(rows.reduce((a, r) => a + f(r), 0));
-  const mCol = m => ({ k: "m" + m, h: AY[m - 1], num: 1, v: r => r.m[m],
+  const mCol = m => ({ k: "m" + m, h: AY[m - 1], num: 1, v: r => mState(m) === "ok" ? r.m[m] : null,
     bg: r => mState(m) === "ok" ? shade(r.m[m], maxM) : "", f: r => mState(m) === "ok" ? (r.m[m] ? N(r.m[m]) : '<span class="muted">0</span>') : '<span class="muted">–</span>',
     sum: rows => mState(m) === "ok" ? sumF(r => r.m[m])(rows) : "–" });
+  const cCol = m => ({ k: "c" + m, h: `${AY[m - 1].slice(0, 3)} %`, xh: `${AY[m - 1]} değişim %`, num: 1, pct: 1, title: `${AY[m - 1]} — önceki aya göre değişim`,
+    v: r => { const c = mChg(r, m); return c === Infinity ? 9.99 : c; }, x: r => { const c = mChg(r, m); return c == null || c === Infinity ? null : c; },
+    f: r => chgTxt(mChg(r, m)),
+    tot: rows => { const ym = `${y}-${String(m).padStart(2, "0")}`; if (mState(m) !== "ok" || ymAdd(ym, -1) < dataStart) return null; const c = rows.reduce((a, r) => a + r.m[m], 0), p = rows.reduce((a, r) => a + (ym === curM ? r.pp : m === 1 ? r.dec : r.m[m - 1]), 0); return p ? c / p - 1 : null; },
+    sum: rows => { const ym = `${y}-${String(m).padStart(2, "0")}`; if (mState(m) !== "ok" || ymAdd(ym, -1) < dataStart) return "–"; const c = rows.reduce((a, r) => a + r.m[m], 0), p = rows.reduce((a, r) => a + (ym === curM ? r.pp : m === 1 ? r.dec : r.m[m - 1]), 0); return chgTxt(ratio(c, p)); } });
   const groups = [
     { h: "", cols: [{ k: "name", h: "Ürün listesi", cls: "stick pname", v: r => r.p.name, x: r => `${r.p.sku} — ${r.p.name}`,
-      f: r => `<a class="link" data-pi="${r.pi}"><b>${esc(r.p.name)}</b></a><span class="muted" style="font-size:11px">${esc(r.p.sku)}${r.p.barcode ? " · " + esc(r.p.barcode) : ""}</span>` }] },
-    { h: "Son 3 gün ve haftalık satış adeti", cls: "g-tot", cols: [
-      ...d3.map((d, i) => ({ k: "d" + i, h: `${+d.slice(8, 10)} ${AY[+d.slice(5, 7) - 1]}`, num: 1, v: r => r.d[i], bg: r => shade(r.d[i], maxD), f: r => r.d[i] ? N(r.d[i]) : '<span class="muted">0</span>', sum: sumF(r => r.d[i]) })),
-      { k: "w", h: "Son 7 gün", num: 1, v: r => r.w, bg: r => shade(r.w, maxW), f: r => `<b>${N(r.w)}</b>`, sum: sumF(r => r.w) },
-    ] },
-    ...QTR.map(([qn, ms], gi) => ({ h: `${qn} ${y}`, cls: "g-" + (gi % 2), cols: ms.map(mCol) })),
-    { h: `${y} toplam satış adeti`, cls: "g-tot", cols: [
-      ...shopsCols.map(si => ({ k: "s" + si, h: `${badge(SH[si][0], 0)} ${esc(SH[si][1])}`, num: 1, v: r => r.st.get(si) || 0, f: r => r.st.get(si) ? N(r.st.get(si)) : '<span class="muted">0</span>', sum: sumF(r => r.st.get(si) || 0) })),
-      { k: "t", h: "Toplam", num: 1, v: r => r.t, f: r => `<b>${N(r.t)}</b>`, sum: rows => `<b>${sumF(r => r.t)(rows)}</b>` },
-    ] },
+      f: r => `<div style="display:flex;gap:8px;align-items:center">${puCols.img ? (r.p.img ? `<img class="pimg sm" loading="lazy" src="${esc(r.p.img)}" alt="">` : '<div class="pimg sm"></div>') : ""}<div style="min-width:0"><a class="link" data-pi="${r.pi}"><b>${esc(r.p.name)}</b></a><span class="muted" style="font-size:11px">${esc(r.p.sku)}${r.p.barcode ? " · " + esc(r.p.barcode) : ""}</span></div></div>` }] },
   ];
+  if (puCols.days) groups.push({ h: "Son 3 gün ve haftalık satış adeti", cls: "g-tot", cols: [
+    ...d3.map((d, i) => ({ k: "d" + i, h: `${+d.slice(8, 10)} ${AY[+d.slice(5, 7) - 1]}`, num: 1, v: r => r.d[i], bg: r => shade(r.d[i], maxD), f: r => r.d[i] ? N(r.d[i]) : '<span class="muted">0</span>', sum: sumF(r => r.d[i]) })),
+    { k: "w", h: "Son 7 gün", num: 1, v: r => r.w, bg: r => shade(r.w, maxW), f: r => `<b>${N(r.w)}</b>`, sum: sumF(r => r.w) },
+  ] });
+  if (puCols.months || puCols.chg) QTR.forEach(([qn, ms], gi) => groups.push({ h: `${qn} ${y}`, cls: "g-" + (gi % 2), cols: ms.flatMap(m => [...(puCols.months ? [mCol(m)] : []), ...(puCols.chg ? [cCol(m)] : [])]) }));
+  if (puCols.total) groups.push({ h: `${y} toplam`, cls: "g-tot", cols: [{ k: "t", h: "Toplam adet", num: 1, v: r => r.t, f: r => `<b>${N(r.t)}</b>`, sum: rows => `<b>${sumF(r => r.t)(rows)}</b>` }] });
   if (!gState["pu-table"]) gState["pu-table"] = { k: "t", dir: "desc" };
   gtable("pu-table", groups, list, { total: true, rerender: renderProductSales, empty: "Bu filtrelerde satış yok.", name: "pu" });
   $("pu-table").querySelectorAll("a[data-pi]").forEach(a => a.onclick = () => { $("pu-prod").value = prodLabel(+a.dataset.pi); renderProductSales(); $("pu-chart").scrollIntoView({ behavior: "smooth", block: "center" }); });
 
   // grafik: aylık adet (çubuk) + ortalama satış fiyatı (çizgi)
   const name = selPi != null ? P[selPi].name : (fb || sh || q ? "Filtredeki ürünler" : "Tüm ürünler");
-  $("pu-ctitle").textContent = `Aylık satış — ${name} (${y})`;
+  $("pu-ctitle").textContent = `Aylık satış adedi — ${name} (${y})`;
   const pts = []; for (let m = 1; m <= 12; m++) { const x = monthAgg[m]; pts.push({ m, label: AY[m - 1].slice(0, 3), v: x ? x.q : 0, p: x && x.tlq ? x.a / x.tlq : null, a: x ? x.a : 0 }); }
   comboChart("pu-chart", pts, p => `<b>${AY[p.m - 1]} ${y}</b><br>Adet: ${N(p.v)}<br>Ciro: ${TL(p.a)}<br>Ort. satış fiyatı: ${p.p != null ? TL(p.p) : "–"}`);
-  $("pu-legend").innerHTML = `<span><i style="background:var(--s1)"></i>Satış adedi</span><span><i style="background:var(--s2);height:3px"></i>Ortalama satış fiyatı (TL, KDV dahil)</span>`;
+  $("pu-legend").innerHTML = `<span><i style="background:var(--s1)"></i>Satış adedi (sol eksen)</span><span><i style="background:var(--s2);height:3px"></i>Ortalama satış fiyatı (sağ eksen, TL, KDV dahil)</span>`;
 }
 // çubuk (adet, sol eksen) + çizgi (ortalama fiyat, sağ eksen)
 function comboChart(el, pts, tipf) {
   const host = $(el); if (!host.offsetParent) return;
   const W0 = host.clientWidth || 800, H = W0 < 600 ? 230 : 280, m = { t: 14, r: 58, b: 24, l: 46 };
   if (pts.every(p => !p.v)) { host.innerHTML = '<div class="empty">Bu seçimde satış yok.</div>'; return; }
-  const iw = W0 - m.l - m.r, ih = H - m.t - m.b;
+  const iw = W0 - m.l - m.r, ih = H - m.t - m.b; if (iw < 60) return;
   const maxV = Math.max(...pts.map(p => p.v), 1), step = niceStep(maxV / 4), top = Math.ceil(maxV / step) * step;
   const prices = pts.map(p => p.p).filter(v => v != null), maxP = Math.max(...prices, 1), pstep = niceStep(maxP / 4), ptop = Math.ceil(maxP / pstep) * pstep;
   const bw = iw / pts.length, barW = Math.max(2, bw * .58), y = v => m.t + ih - v / top * ih, yp = v => m.t + ih - v / ptop * ih;
   let s = `<svg viewBox="0 0 ${W0} ${H}" height="${H}" role="img">`;
-  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  for (let v = 0; v <= top + 1e-9; v += step) s += `<line x1="${m.l}" x2="${W0 - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${N(v)}</text>`;
   for (let v = 0; v <= ptop + 1e-9; v += pstep) s += `<text x="${W0 - m.r + 8}" y="${yp(v) + 4}" text-anchor="start">${short(v)} ₺</text>`;
   pts.forEach((p, i) => {
     const x = m.l + i * bw + (bw - barW) / 2, yy = y(p.v), h = m.t + ih - yy, r = Math.min(4, barW / 2, h);
@@ -1220,13 +1545,11 @@ function renderStock() {
 }
 $("s-csv").onclick = () => {
   const { wh, days, target } = stockCfg, whName = W[wh] || "Depo";
-  const n2 = v => v == null || !isFinite(v) ? "" : String(Math.round(v * 100) / 100).replace(".", ",");
+  const n = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
   const head = ["Kod", "Barkod", "Ürün", "Marka", `Son ${days} gün satış`, "Günlük ort.", `${target} günlük ihtiyaç`, `${whName} stok`, "Durum", "Çekilecek adet", "Diğer depo stok"];
-  const rows = lastStockRows.slice().sort((a, b) => b.pull - a.pull).map(r => [r.p.sku, r.p.barcode, r.p.name, r.p.brand, n2(r.q), n2(r.daily), n2(r.need), n2(r.st),
-    r.status === "pull" ? "Stok çek" : r.status === "ok" ? "Stok yeterli" : "Satış yok", n2(r.pull), n2(r.other)]);
-  const csv = "﻿" + [head, ...rows].map(r => r.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `stok-cekme-listesi_${TODAY}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const rows = lastStockRows.slice().sort((a, b) => b.pull - a.pull).map(r => [r.p.sku, r.p.barcode, r.p.name, r.p.brand, n(r.q), n(r.daily), n(r.need), n(r.st),
+    r.status === "pull" ? "Stok çek" : r.status === "ok" ? "Stok yeterli" : "Satış yok", n(r.pull), n(r.other)]);
+  xlsxDownload(`stok-cekme-listesi_${TODAY}`, "Stok çekme listesi", [head], rows, { freezeCol: 3 });
 };
 
 // =========================================================
@@ -1375,6 +1698,7 @@ addEventListener("hashchange", route);
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
 $("h-more").onclick = () => { $("r-per").value = PB.some(x => x[0] === homeP) && homeP !== "custom" ? homeP : "month"; setRPeriod(); };
 route();
+if (innerWidth < 1200) setTimeout(renderAll, 450);   // kenar menü daralma animasyonundan sonra grafikleri doğru genişlikte çiz
 </script>
 </body>
 </html>
