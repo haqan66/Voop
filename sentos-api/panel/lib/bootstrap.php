@@ -126,6 +126,21 @@ function run_sync($mode, array $args, callable $log)
                 $log("Siparişler: $start – $today");
                 $log('Tamam: ' . $sync->orders($start, $today) . ' sipariş');
                 break;
+            case 'update':
+                // tek tık güncelleme: şema + ürün/stok (platform yalnızca yeni ürünlere) + son siparişler
+                $log('Veritabanı tabloları kontrol edildi.');
+                $log('Ürünler ve stoklar güncelleniyor…');
+                $log('Tamam: ' . $sync->products(true, false) . ' ürün');
+                $max = db()->query('SELECT MAX(order_date) FROM orders')->fetchColumn();
+                $start = date('Y-m-d', strtotime('-' . max(1, (int)cfg('orders_days')) . ' days'));
+                // son 10 günün durum değişiklikleri (kargo, teslim, iptal) + son kayıttan bu yana gelenler
+                $back = date('Y-m-d', strtotime('-10 days'));
+                if ($back < $start) { $start = $back; }
+                if ($max && substr($max, 0, 10) < $start) { $start = substr($max, 0, 10); }
+                if (!$max) { $start = date('Y-m-d', strtotime('-' . (int)cfg('full_days') . ' days')); }
+                $log('Tamam: ' . $sync->ordersRange($start, $today) . ' sipariş');
+                $log('Veritabanı güncel.');
+                break;
             case 'products':
                 $log('Ürünler çekiliyor…');
                 $log('Tamam: ' . $sync->products() . ' ürün');

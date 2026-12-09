@@ -45,7 +45,11 @@ class Sync
     }
 
     // ------------------------------------------------------------------ ürünler
-    public function products($withImages = true)
+    /**
+     * $allPlatforms = false: platform entegrasyonu (ürün başına ayrı istek, yavaş) yalnızca yeni ürünler için çekilir;
+     * stok, fiyat ve ürün bilgileri her durumda tümüyle güncellenir.
+     */
+    public function products($withImages = true, $allPlatforms = true)
     {
         $started = date('Y-m-d\TH:i:s');
         $imgDir = storage_path('images');
@@ -73,6 +77,11 @@ class Sync
 
         $products = [];
         $this->api->each('/products', [], function ($p) use (&$products) { $products[] = $p; });
+        $this->log('  ' . count($products) . ' ürün listelendi');
+        $known = [];
+        if (!$allPlatforms) {
+            foreach ($this->db->query('SELECT DISTINCT product_id FROM product_platforms')->fetchAll(PDO::FETCH_COLUMN) as $id) { $known[(int)$id] = true; }
+        }
         $seen = [];
         foreach ($products as $i => $p) {
             $pid = (int)$p['id']; $seen[] = $pid;
@@ -83,13 +92,16 @@ class Sync
             foreach ((array)(isset($p['stocks']) ? $p['stocks'] : []) as $s) {
                 $stocks[] = [(int)$s['warehouse'], (float)self::money($s['stock'])];
             }
-            $plats = [];
-            foreach ((array)$this->api->get("/platforms/product/$pid") as $entry) {
+            $plats = null;
+            if ($allPlatforms || !isset($known[$pid])) {
+              $plats = [];
+              foreach ((array)$this->api->get("/platforms/product/$pid") as $entry) {
                 foreach ((array)(isset($entry['platforms']) ? $entry['platforms'] : []) as $plat => $stores) {
                     foreach ((array)$stores as $s) {
                         $plats[] = [$plat, isset($s['store_id']) ? (int)$s['store_id'] : 0, !empty($s['status']) ? 1 : 0];
                     }
                 }
+              }
             }
             $this->db->beginTransaction();
             $this->exec('REPLACE INTO products(id, sku, barcode, name, invoice_name, brand, category_id, sale_price,
@@ -109,10 +121,12 @@ class Sync
                         [$pid, $plat, self::money($v['list_price'] ?? null), self::money($v['sale_price'] ?? null)]);
                 }
             }
-            $this->exec('DELETE FROM product_platforms WHERE product_id = ?', [$pid]);
-            foreach ($plats as $r) { $this->exec('REPLACE INTO product_platforms VALUES (?,?,?,?)', [$pid, $r[0], $r[1], $r[2]]); }
+            if ($plats !== null) {
+                $this->exec('DELETE FROM product_platforms WHERE product_id = ?', [$pid]);
+                foreach ($plats as $r) { $this->exec('REPLACE INTO product_platforms VALUES (?,?,?,?)', [$pid, $r[0], $r[1], $r[2]]); }
+            }
             $this->db->commit();
-            if (($i + 1) % 10 === 0) { $this->log('  ' . ($i + 1) . '/' . count($products) . ' ürün'); }
+            if (($i + 1) % ($allPlatforms ? 10 : 50) === 0) { $this->log('  ' . ($i + 1) . '/' . count($products) . ' ürün'); }
         }
         if ($seen) {
             $this->exec('DELETE FROM products WHERE id NOT IN (' . implode(',', array_map('intval', $seen)) . ')');

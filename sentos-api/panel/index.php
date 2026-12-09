@@ -54,7 +54,8 @@ $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSO
 $json = str_replace('</', '<\/', $json);
 $tpl = file_get_contents(__DIR__ . '/templates/dashboard.html');
 $extra = '<form method="post" style="display:inline;margin:0">'
-    . '<button class="btn" type="button" id="sync-btn" style="padding:2px 10px;font-size:11px;margin:2px 4px 0 0;background:var(--accent);color:#fff;border-color:var(--accent)">Veri çek</button>'
+    . '<button class="btn" type="button" id="dbup-btn" title="Sentos\'tan yeni siparişleri, stokları ve fiyatları çeker (yalnızca okuma)" style="padding:2px 10px;font-size:11px;margin:2px 4px 0 0;background:var(--accent);color:#fff;border-color:var(--accent)">Veritabanını güncelle</button>'
+    . '<button class="btn" type="button" id="sync-btn" style="padding:2px 8px;font-size:11px;margin:2px 4px 0 0">Gelişmiş</button>'
     . '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">'
     . '<button class="btn" name="logout" value="1" style="padding:2px 8px;font-size:11px;margin:2px 4px 0 0">Çıkış</button></form>'
     . sync_dialog();
@@ -72,12 +73,13 @@ function sync_dialog()
   <form method="dialog" id="sync-form" style="padding:20px;display:flex;flex-direction:column;gap:12px;font-size:13px">
     <div style="font-size:17px;font-weight:650">Sentos'tan veri çek</div>
     <div style="color:var(--text-3);font-size:12px;margin-top:-6px">Sentos'a yalnızca okuma isteği gönderilir; hiçbir veri değiştirilmez.</div>
-    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="range" checked> <span><b>Siparişler</b><br><span style="color:var(--text-3)">Seçilen tarih aralığındaki yeni siparişler ve durum değişiklikleri</span></span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="update" checked> <span><b>Veritabanını güncelle (önerilen)</b><br><span style="color:var(--text-3)">Tüm ürünlerin stok ve fiyatları, yeni ürünler, son 10 günün siparişleri ve durum değişiklikleri · 1–3 dakika</span></span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="range"> <span><b>Siparişler</b><br><span style="color:var(--text-3)">Seçilen tarih aralığındaki yeni siparişler ve durum değişiklikleri</span></span></label>
     <div id="sync-dates" style="display:flex;gap:8px;padding-left:24px;flex-wrap:wrap">
       <input type="date" name="start" value="$from" max="$today" class="btn"> <input type="date" name="end" value="$today" max="$today" class="btn">
     </div>
-    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="products"> <span><b>Ürünler ve stoklar</b><br><span style="color:var(--text-3)">Fiyat, stok, platform ve resimler · 2–4 dakika</span></span></label>
-    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="full"> <span><b>Hepsi</b><br><span style="color:var(--text-3)">Ürünler + son 14 günün siparişleri · 3–6 dakika</span></span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="products"> <span><b>Ürünler (tam)</b><br><span style="color:var(--text-3)">Tüm ürünlerin platform entegrasyonları dahil · 5–10 dakika</span></span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="mode" value="full"> <span><b>Hepsi (tam)</b><br><span style="color:var(--text-3)">Ürünler (tam) + son 14 günün siparişleri · 6–12 dakika</span></span></label>
     <pre id="sync-log" hidden style="background:var(--surface-2);border-radius:8px;padding:8px 10px;max-height:180px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:0"></pre>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn" type="button" id="sync-cancel">Kapat</button>
@@ -93,6 +95,13 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("sync-cancel").onclick = function () { if (!busy) dlg.close(); };
   dlg.addEventListener("cancel", function (e) { if (busy) e.preventDefault(); });
   form.addEventListener("change", function () { dates.style.opacity = form.mode.value === "range" ? 1 : .4; });
+  dates.style.opacity = .4;
+  document.getElementById("dbup-btn").onclick = function () {
+    if (busy) return;
+    form.mode.value = "update"; dates.style.opacity = .4;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    go.onclick();
+  };
   go.onclick = function () {
     var f = new FormData(form); f.append("csrf", $csrf);
     busy = true; go.disabled = true; go.textContent = "Çekiliyor…"; log.hidden = false; log.textContent = "Başladı, lütfen bekleyin…";

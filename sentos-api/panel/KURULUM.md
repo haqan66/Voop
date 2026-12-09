@@ -23,19 +23,17 @@ Sentos'tan **yalnızca okuyarak** (GET) ürün ve sipariş verisini çeker, kend
 
 > Veritabanı boşsa (tablolar yoksa) panel ilk açılışta tabloları kendisi oluşturur ve **Verileri çek** düğmesini gösterir.
 
-## Veri çekme
+## Veritabanını güncelleme
 
-Zamanlanmış görev (cron) kullanılmaz; veriler panelin sağ üstündeki **Veri çek** düğmesiyle elle çekilir:
+Panelin sağ üstündeki yeşil **Veritabanını güncelle** düğmesine bir kez tıklamanız yeterli (veya doğrudan `https://alanadiniz.com/panel/guncelle.php` adresini açıp düğmeye basın). Tek tıkla:
 
-| Seçenek | Ne yapar | Süre |
-|---|---|---|
-| **Siparişler** (tarih aralığı) | Seçilen aralıktaki yeni siparişler ve durum değişiklikleri; uzun aralıklar ay ay çekilir | 15 gün ≈ 1–2 dk |
-| **Ürünler ve stoklar** | Fiyat, depo stokları, platform entegrasyonları, ilk resim | 2–4 dk |
-| **Hepsi** | Ürünler + son 14 günün siparişleri | 3–6 dk |
+1. Veritabanı tabloları kontrol edilir; yeni sürümle gelen eksik tablolar oluşturulur (mevcut veriye dokunulmaz).
+2. Tüm ürünlerin **stok ve fiyatları** güncellenir; yeni ürünler resmi ve platform bilgisiyle eklenir.
+3. **Son 10 günün siparişleri** (ve son kayıttan bu yana gelenler) çekilir; kargo, teslim ve iptal durumları güncellenir.
 
-- Sentos'a yalnızca okuma (GET) isteği gönderilir. Aynı anda iki çekme çalışmaz.
-- İşlem sürerken pencereyi kapatmayın. Bağlantı koparsa işlem sunucuda devam eder; birkaç dakika sonra sayfayı yenileyin.
-- Çok uzun aralıklar (ör. bütün yıl) hostingin süre sınırına takılabilir; bu durumda aralığı aylara bölerek çekin.
+Genellikle 20–60 saniye sürer (Sentos yoğunsa 2–3 dakika). Sentos'a yalnızca okuma (GET) isteği gönderilir.
+
+**Gelişmiş** düğmesinde ayrıca: belirli bir tarih aralığındaki siparişleri çekme ve tüm ürünlerin platform entegrasyonlarını baştan çekme (*Ürünler (tam)*, 5–10 dakika) seçenekleri vardır. Platform entegrasyonunu değiştirdiyseniz arada bir *Ürünler (tam)* çalıştırın.
 
 ## Stok Takip
 
@@ -73,7 +71,8 @@ Bu veriler yalnızca panelin kendi veritabanına (`ad_expenses`, `panel_settings
 | Dosya | Görev |
 |---|---|
 | `index.php` | Giriş ekranı ve panel (Ana Sayfa, Ürünler, Stok Takip, Reklam Giderleri, Raporlar) |
-| `sync.php` | Paneldeki **Veri çek** düğmesinin arka ucu |
+| `sync.php` | **Veritabanını güncelle** / **Gelişmiş** düğmelerinin arka ucu |
+| `guncelle.php` | Tek tıkla veritabanı güncelleme sayfası |
 | `api.php` | Reklam gideri kaydet/sil ve panel ayarları (yalnızca panelin kendi veritabanına yazar) |
 | `img.php` | Ürün resimlerini yalnızca giriş yapmış kullanıcıya sunar |
 | `lib/SentosClient.php` | Yalnızca-GET Sentos istemcisi |

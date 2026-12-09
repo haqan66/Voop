@@ -11,7 +11,7 @@ if (!logged_in()) { http_response_code(401); echo json_encode(['ok' => false, 'e
 if (!hash_equals(csrf_token(), (string)($_POST['csrf'] ?? ''))) { http_response_code(403); echo json_encode(['ok' => false, 'error' => 'Geçersiz istek']); exit; }
 
 $mode = (string)($_POST['mode'] ?? 'orders');
-if (!in_array($mode, ['orders', 'full', 'products', 'range'], true)) { http_response_code(400); echo json_encode(['ok' => false, 'error' => 'Geçersiz işlem']); exit; }
+if (!in_array($mode, ['orders', 'full', 'products', 'range', 'update'], true)) { http_response_code(400); echo json_encode(['ok' => false, 'error' => 'Geçersiz işlem']); exit; }
 $args = [];
 if ($mode === 'range') {
     $args = [(string)($_POST['start'] ?? ''), (string)($_POST['end'] ?? '')];
